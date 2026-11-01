@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="scroll-smooth overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
@@ -41,37 +41,43 @@
         .animate-toast {
             animation: slideUpFade 0.25s ease-out forwards;
         }
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
     </style>
 </head>
 
-<body class="bg-stone-50 text-stone-900 antialiased">
+<body class="min-h-screen bg-stone-50 text-stone-900 antialiased overflow-x-hidden">
 
-    {{-- Navbar --}}
-    <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
-        <div class="mx-auto flex h-24 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    {{-- Navbar Responsif Anti-Terpotong --}}
+    <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur-md">
+        <div class="mx-auto flex h-16 sm:h-20 max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8">
 
-            <a href="{{ route('katalog') }}" class="flex items-center gap-4">
+            {{-- Logo & Nama Brand (Terkunci 1 Baris pada Layar HP) --}}
+            <a href="{{ route('katalog') }}" class="flex items-center gap-2 sm:gap-3 shrink min-w-0">
                 <img
                     src="{{ asset('storage/menus/logo-dapur-mama-rina.jpeg') }}"
                     alt="Logo Dapur Mama Rina"
-                    class="h-16 sm:h-20 w-auto object-contain"
+                    class="h-9 sm:h-12 md:h-14 w-auto object-contain shrink-0"
                 >
 
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xl font-extrabold text-brand-800">
+                <div class="min-w-0 flex flex-col justify-center">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-sm sm:text-lg md:text-xl font-extrabold text-brand-800 leading-tight whitespace-nowrap">
                             Dapur Mama Rina
                         </span>
-                        <span class="hidden rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 sm:inline-block">
+                        <span class="hidden rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 lg:inline-block">
                             Since 2023
                         </span>
                     </div>
-                    <p class="text-xs font-semibold text-brand-600">
+                    <span class="hidden sm:block text-[11px] md:text-xs font-semibold text-brand-600 whitespace-nowrap">
                         Spesial Ayam Geprek Sambel Ijo
-                    </p>
+                    </span>
                 </div>
             </a>
 
+            {{-- Navigasi Menu Desktop --}}
             <nav class="hidden items-center gap-6 text-sm font-semibold text-stone-600 md:flex">
                 <a href="#beranda" class="transition hover:text-brand-600">Beranda</a>
                 <a href="#menu" class="transition hover:text-brand-600">Daftar Menu</a>
@@ -79,30 +85,34 @@
                 <a href="#lokasi" class="transition hover:text-brand-600">Lokasi</a>
             </nav>
 
-            <div class="flex items-center gap-2.5 sm:gap-3">
+            {{-- Tombol Aksi Kanan (Ringkas & Pas di HP) --}}
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 {{-- Tombol Buka Keranjang Pesanan --}}
                 <button
                     type="button"
                     onclick="bukaKeranjang()"
-                    class="relative inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition hover:bg-brand-700 active:scale-95"
+                    class="relative inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold text-white shadow-md transition hover:bg-brand-700 active:scale-95"
                     title="Lihat Keranjang Pesanan"
                 >
-                    <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
                     <span class="hidden sm:inline">Pesanan</span>
-                    <span id="navCartCount" class="rounded-full bg-white px-2 py-0.5 text-xs font-black text-brand-700">0</span>
+                    <span id="navCartCount" class="rounded-full bg-white px-1.5 py-0.2 text-[10px] sm:text-xs font-black text-brand-700">0</span>
                 </button>
 
                 @auth
                     <a href="{{ route('menu.index') }}"
-                       class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-100">
-                        Kelola Menu
+                       class="rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold text-brand-700 transition hover:bg-brand-100 whitespace-nowrap">
+                        <span class="sm:hidden">Kelola</span>
+                        <span class="hidden sm:inline">Kelola Menu</span>
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                       class="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-stone-700 shadow-sm transition hover:bg-stone-50">
-                        Masuk Admin
+                       class="rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold text-stone-700 shadow-sm transition hover:bg-stone-50 whitespace-nowrap"
+                       title="Masuk Admin">
+                        <span class="sm:hidden">Admin</span>
+                        <span class="hidden sm:inline">Masuk Admin</span>
                     </a>
                 @endauth
             </div>
@@ -111,21 +121,21 @@
     </header>
 
     {{-- Notifikasi Sukses / Error --}}
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         @if (session('success'))
-            <div class="mt-5 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
+            <div class="mt-4 sm:mt-5 rounded-xl border border-brand-200 bg-brand-50 p-3.5 sm:p-4 text-xs sm:text-sm text-brand-800">
                 {{ session('success') }}
             </div>
         @endif
 
         @if (session('error'))
-            <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <div class="mt-4 sm:mt-5 rounded-xl border border-red-200 bg-red-50 p-3.5 sm:p-4 text-xs sm:text-sm text-red-800">
                 {{ session('error') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <div class="mt-4 sm:mt-5 rounded-xl border border-red-200 bg-red-50 p-3.5 sm:p-4 text-xs sm:text-sm text-red-800">
                 <p class="font-semibold">Terjadi kesalahan:</p>
                 <ul class="mt-2 list-inside list-disc">
                     @foreach ($errors->all() as $error)
@@ -136,41 +146,41 @@
         @endif
     </div>
 
-    {{-- Hero Section --}}
-    <section id="beranda" class="bg-gradient-to-b from-brand-50/90 via-white to-stone-50 py-14">
-        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+    {{-- Hero Section Responsif --}}
+    <section id="beranda" class="bg-gradient-to-b from-brand-50/90 via-white to-stone-50 py-8 sm:py-14">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 sm:gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
 
-            <div class="space-y-5 lg:col-span-7">
-                <span class="inline-block rounded-full border border-brand-200 bg-brand-100 px-3.5 py-1 text-xs font-bold text-brand-800">
-                    🌶️ Spesial Ayam Geprek Sambel Ijo • Dimasak Fresh Setiap Hari
+            <div class="space-y-4 sm:space-y-5 lg:col-span-7">
+                <span class="inline-block max-w-full rounded-full border border-brand-200 bg-brand-100 px-3 py-1 text-[11px] sm:text-xs font-bold text-brand-800 leading-tight">
+                    🌶️ Spesial Ayam Geprek Sambel Ijo • Fresh Setiap Hari
                 </span>
 
-                <h1 class="text-4xl font-extrabold leading-tight text-stone-900 sm:text-5xl">
+                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight text-stone-900">
                     Pedas Gurihnya Bikin Nagih!
-                    <span class="text-brand-600">Dapur Mama Rina</span>
+                    <span class="text-brand-600 block sm:inline">Dapur Mama Rina</span>
                     Siap Menemani!
                 </h1>
 
-                <p class="text-lg text-stone-600">
+                <p class="text-sm sm:text-lg text-stone-600 leading-relaxed">
                     Nikmati renyahnya Ayam Geprek crispy berpadu dengan Sambel Ijo ulek segar khas Dapur Mama Rina, harga bersahabat, dan kualitas terbaik.
                 </p>
 
-                <div class="flex flex-wrap gap-3 pt-2">
+                <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-2">
                     <a href="#menu"
-                       class="rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-brand-700">
+                       class="w-full sm:w-auto text-center rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 active:scale-95">
                         Lihat Menu Makanan
                     </a>
 
                     <a href="#cara-pesan"
-                       class="rounded-xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100">
+                       class="w-full sm:w-auto text-center rounded-xl border border-stone-300 bg-white px-6 py-3.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 active:scale-95">
                         Cara Pemesanan
                     </a>
                 </div>
             </div>
 
             <div class="lg:col-span-5">
-                {{-- Carousel 3 Gambar Menu Dapur Mama Rina (Berganti Otomatis Setiap 3.5 Detik) --}}
-                <div class="relative h-80 w-full overflow-hidden rounded-3xl border-4 border-white shadow-2xl bg-stone-900 group">
+                {{-- Carousel 3 Gambar Menu Dapur Mama Rina (Responsif & Berganti Otomatis) --}}
+                <div class="relative h-60 sm:h-72 md:h-80 w-full overflow-hidden rounded-2xl sm:rounded-3xl border-2 sm:border-4 border-white shadow-xl sm:shadow-2xl bg-stone-900 group">
                     {{-- Slide 1: Paket Nasi Ayam Geprek Sambel Ijo --}}
                     <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100">
                         <img
@@ -179,12 +189,12 @@
                             class="h-full w-full object-cover"
                         >
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Menu Utama #1</span>
-                                <p class="text-sm font-bold text-stone-900">Paket Ayam Geprek Sambel Ijo</p>
+                        <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between rounded-xl sm:rounded-2xl bg-white/95 px-3 py-2 sm:px-4 sm:py-3 shadow-lg backdrop-blur">
+                            <div class="min-w-0 pr-2">
+                                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-brand-700">Menu Utama #1</span>
+                                <p class="truncate text-xs sm:text-sm font-bold text-stone-900">Paket Ayam Geprek Sambel Ijo</p>
                             </div>
-                            <span class="rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow">Spesial</span>
+                            <span class="shrink-0 rounded-lg sm:rounded-xl bg-brand-600 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs font-bold text-white shadow">Spesial</span>
                         </div>
                     </div>
 
@@ -196,12 +206,12 @@
                             class="h-full w-full object-cover"
                         >
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Lauk Renyah</span>
-                                <p class="text-sm font-bold text-stone-900">Tempe Goreng Tepung Crispy</p>
+                        <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between rounded-xl sm:rounded-2xl bg-white/95 px-3 py-2 sm:px-4 sm:py-3 shadow-lg backdrop-blur">
+                            <div class="min-w-0 pr-2">
+                                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-brand-700">Lauk Renyah</span>
+                                <p class="truncate text-xs sm:text-sm font-bold text-stone-900">Tempe Goreng Tepung Crispy</p>
                             </div>
-                            <span class="rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow">Garing</span>
+                            <span class="shrink-0 rounded-lg sm:rounded-xl bg-brand-600 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs font-bold text-white shadow">Garing</span>
                         </div>
                     </div>
 
@@ -213,18 +223,18 @@
                             class="h-full w-full object-cover"
                         >
                         <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Pelengkap Nikmat</span>
-                                <p class="text-sm font-bold text-stone-900">Terong Goreng Tepung Crispy</p>
+                        <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between rounded-xl sm:rounded-2xl bg-white/95 px-3 py-2 sm:px-4 sm:py-3 shadow-lg backdrop-blur">
+                            <div class="min-w-0 pr-2">
+                                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-brand-700">Pelengkap Nikmat</span>
+                                <p class="truncate text-xs sm:text-sm font-bold text-stone-900">Terong Goreng Tepung Crispy</p>
                             </div>
-                            <span class="rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow">Gurih</span>
+                            <span class="shrink-0 rounded-lg sm:rounded-xl bg-brand-600 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs font-bold text-white shadow">Gurih</span>
                         </div>
                     </div>
 
                     {{-- Indikator Slide (Dot) --}}
-                    <div class="absolute top-4 right-4 z-10 flex items-center gap-1.5 rounded-full bg-stone-900/60 px-3 py-1.5 backdrop-blur">
-                        <button type="button" aria-label="Slide 1" class="hero-dot h-2 w-6 rounded-full bg-white transition-all duration-300" onclick="goToHeroSlide(0)"></button>
+                    <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 flex items-center gap-1.5 rounded-full bg-stone-900/60 px-2.5 py-1 sm:px-3 sm:py-1.5 backdrop-blur">
+                        <button type="button" aria-label="Slide 1" class="hero-dot h-2 w-5 sm:w-6 rounded-full bg-white transition-all duration-300" onclick="goToHeroSlide(0)"></button>
                         <button type="button" aria-label="Slide 2" class="hero-dot h-2 w-2 rounded-full bg-white/50 transition-all duration-300" onclick="goToHeroSlide(1)"></button>
                         <button type="button" aria-label="Slide 3" class="hero-dot h-2 w-2 rounded-full bg-white/50 transition-all duration-300" onclick="goToHeroSlide(2)"></button>
                     </div>
@@ -234,17 +244,17 @@
         </div>
     </section>
 
-    {{-- Katalog Menu dari Database --}}
-    <section id="menu" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div class="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    {{-- Katalog Menu Responsif --}}
+    <section id="menu" class="mx-auto max-w-7xl px-4 py-10 sm:py-12 sm:px-6 lg:px-8">
+        <div class="mb-6 sm:mb-8 flex flex-col justify-between gap-3 sm:gap-4 md:flex-row md:items-end">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-brand-600">
-                    🍗 Daftar Menu Makanan
+                    🍗 Daftar Menu Makanan & Minuman
                 </span>
-                <h2 class="mt-1 text-3xl font-extrabold text-stone-900">
+                <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-stone-900">
                     Menu Pilihan Hari Ini
                 </h2>
-                <p class="mt-1 text-sm text-stone-500">
+                <p class="mt-1 text-xs sm:text-sm text-stone-500">
                     Klik <strong>"+ Pesan Sekarang"</strong> untuk menambahkan menu ke dalam satu pesanan.
                 </p>
             </div>
@@ -252,54 +262,103 @@
             <button
                 type="button"
                 onclick="bukaKeranjang()"
-                class="self-start md:self-auto inline-flex items-center gap-2 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-stone-800"
+                class="self-start md:self-auto inline-flex items-center gap-2 rounded-xl bg-stone-900 px-3.5 py-2 sm:px-4 sm:py-2 text-xs font-semibold text-white shadow transition hover:bg-stone-800 active:scale-95"
             >
                 <span>🛒 Lihat Daftar Pesanan</span>
                 <span id="quickCartCount" class="rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-bold text-white">0</span>
             </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {{-- Form Pencarian Menu Makanan & Minuman --}}
+        <div class="mb-8">
+            <form action="{{ route('katalog') }}#menu" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-xl">
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-stone-400">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </span>
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ request('search') }}"
+                        placeholder="Cari makanan atau minuman (cth: Ayam, Tempe, Es)..."
+                        class="w-full rounded-xl border border-stone-300 bg-white pl-10 pr-9 py-2.5 text-xs sm:text-sm text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 transition"
+                    >
+                    @if(request('search'))
+                        <a href="{{ route('katalog') }}#menu" class="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400 hover:text-stone-700" title="Hapus pencarian">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </a>
+                    @endif
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        type="submit"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md transition active:scale-95"
+                    >
+                        <span>Cari</span>
+                    </button>
+
+                    @if(request('search'))
+                        <a
+                            href="{{ route('katalog') }}#menu"
+                            class="inline-flex items-center justify-center rounded-xl border border-stone-300 bg-white hover:bg-stone-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 shadow-sm transition active:scale-95"
+                        >
+                            Reset
+                        </a>
+                    @endif
+                </div>
+            </form>
+
+            @if(request('search'))
+                <p class="mt-2.5 text-xs text-stone-500">
+                    Menampilkan hasil pencarian untuk: <strong class="text-brand-800 font-bold">"{{ request('search') }}"</strong>
+                    ({{ method_exists($menus, 'total') ? $menus->total() : $menus->count() }} menu ditemukan)
+                </p>
+            @endif
+        </div>
+
+        {{-- Grid Daftar Menu --}}
+        <div class="grid grid-cols-1 gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($menus as $menu)
                 <div class="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
                     @if ($menu->gambar)
                         <img
                             src="{{ asset('storage/' . $menu->gambar) }}"
                             alt="{{ $menu->nama }}"
-                            class="h-56 w-full object-cover"
+                            class="h-48 sm:h-56 w-full object-cover"
                             loading="lazy"
                         >
                     @else
-                        <div class="flex h-56 w-full items-center justify-center bg-brand-50 text-5xl">
+                        <div class="flex h-48 sm:h-56 w-full items-center justify-center bg-brand-50 text-4xl sm:text-5xl">
                             🍽️
                         </div>
                     @endif
 
-                    <div class="flex flex-1 flex-col justify-between p-5">
+                    <div class="flex flex-1 flex-col justify-between p-4 sm:p-5">
                         <div>
-                            <span class="text-xs font-bold uppercase text-brand-600">
+                            <span class="text-[11px] sm:text-xs font-bold uppercase text-brand-600">
                                 Menu Dapur Mama Rina
                             </span>
-                            <h3 class="mt-1 text-lg font-bold text-stone-900">
+                            <h3 class="mt-1 text-base sm:text-lg font-bold text-stone-900 leading-snug">
                                 {{ $menu->nama }}
                             </h3>
-                            <p class="mt-2 line-clamp-3 text-sm text-stone-500">
+                            <p class="mt-2 line-clamp-3 text-xs sm:text-sm text-stone-500 leading-relaxed">
                                 {{ $menu->deskripsi ?: 'Menu lezat dari Dapur Mama Rina.' }}
                             </p>
                         </div>
 
-                        <div class="mt-4 border-t border-stone-100 pt-4">
-                            <div class="mb-4 flex items-center justify-between gap-2">
-                                <span class="text-lg font-extrabold text-stone-900">
+                        <div class="mt-4 border-t border-stone-100 pt-3.5 sm:pt-4">
+                            <div class="mb-3 sm:mb-4 flex items-center justify-between gap-2">
+                                <span class="text-base sm:text-lg font-extrabold text-stone-900">
                                     Rp {{ number_format($menu->harga, 0, ',', '.') }}
                                 </span>
 
                                 @if ($menu->is_available)
-                                    <span class="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">
+                                    <span class="rounded-full bg-brand-100 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-brand-700">
                                         Tersedia
                                     </span>
                                 @else
-                                    <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                                    <span class="rounded-full bg-red-100 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold text-red-700">
                                         Habis
                                     </span>
                                 @endif
@@ -309,16 +368,16 @@
                                 <button
                                     type="button"
                                     onclick="tambahKePesanan({{ $menu->id }}, '{{ addslashes($menu->nama) }}', {{ $menu->harga }}, '{{ $menu->gambar ? asset('storage/' . $menu->gambar) : '' }}')"
-                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-center text-sm font-bold text-white shadow-md transition duration-200 hover:bg-brand-700 active:scale-98"
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 sm:py-3 text-center text-xs sm:text-sm font-bold text-white shadow-md transition duration-200 hover:bg-brand-700 active:scale-95"
                                 >
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                                     + Pesan Sekarang
                                 </button>
                             @else
                                 <button
                                     type="button"
                                     disabled
-                                    class="w-full cursor-not-allowed rounded-xl bg-stone-200 px-4 py-3 text-sm font-bold text-stone-500"
+                                    class="w-full cursor-not-allowed rounded-xl bg-stone-200 px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-stone-500"
                                 >
                                     Menu Tidak Tersedia
                                 </button>
@@ -327,65 +386,129 @@
                     </div>
                 </div>
             @empty
-                <div class="col-span-full rounded-2xl border border-dashed border-stone-300 bg-white px-6 py-14 text-center">
-                    <div class="mb-3 text-5xl">🍽️</div>
-                    <h3 class="text-lg font-bold text-stone-800">Belum Ada Menu</h3>
-                    <p class="mt-2 text-sm text-stone-500">Menu yang tersedia akan ditampilkan di sini.</p>
-                    @auth
+                <div class="col-span-full rounded-3xl border border-dashed border-stone-300 bg-white px-6 py-12 sm:py-14 text-center">
+                    <div class="mb-3 text-4xl sm:text-5xl">
+                        {{ request('search') ? '🔍' : '🍽️' }}
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-stone-800">
+                        {{ request('search') ? 'Menu Tidak Ditemukan' : 'Belum Ada Menu' }}
+                    </h3>
+                    <p class="mt-2 text-xs sm:text-sm text-stone-500 max-w-sm mx-auto">
+                        @if(request('search'))
+                            Tidak ada menu makanan atau minuman yang cocok dengan kata kunci <strong class="text-stone-700">"{{ request('search') }}"</strong>.
+                        @else
+                            Menu yang tersedia akan ditampilkan di sini.
+                        @endif
+                    </p>
+
+                    @if(request('search'))
+                        <a
+                            href="{{ route('katalog') }}#menu"
+                            class="mt-4 sm:mt-5 inline-flex items-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow transition active:scale-95"
+                        >
+                            ← Lihat Semua Menu
+                        </a>
+                    @elseif(auth()->check())
                         <a
                             href="{{ route('menu.create') }}"
-                            class="mt-5 inline-flex rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700"
+                            class="mt-4 sm:mt-5 inline-flex rounded-xl bg-brand-600 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white hover:bg-brand-700"
                         >
                             + Tambah Menu
                         </a>
-                    @endauth
+                    @endif
                 </div>
             @endforelse
         </div>
+
+        {{-- Pagination Responsif Anti-Crash --}}
+        @if (method_exists($menus, 'hasPages') && $menus->hasPages())
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-stone-200 pt-6">
+                <p class="text-xs text-stone-500 order-2 sm:order-1">
+                    Menampilkan <span class="font-bold text-stone-800">{{ method_exists($menus, 'firstItem') ? ($menus->firstItem() ?? 0) : 1 }}</span> - <span class="font-bold text-stone-800">{{ method_exists($menus, 'lastItem') ? ($menus->lastItem() ?? 0) : $menus->count() }}</span> dari <span class="font-bold text-stone-800">{{ method_exists($menus, 'total') ? $menus->total() : $menus->count() }}</span> menu
+                </p>
+
+                <div class="flex items-center gap-1.5 order-1 sm:order-2">
+                    {{-- Tombol Sebelumnya --}}
+                    @if ($menus->onFirstPage())
+                        <span class="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-xs font-semibold text-stone-400 cursor-not-allowed">
+                            ← <span class="hidden sm:inline">Sebelumnya</span>
+                        </span>
+                    @else
+                        <a href="{{ $menus->previousPageUrl() }}#menu" class="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 active:scale-95">
+                            ← <span class="hidden sm:inline">Sebelumnya</span>
+                        </a>
+                    @endif
+
+                    {{-- Nomor Halaman --}}
+                    @foreach ($menus->getUrlRange(max(1, $menus->currentPage() - 2), min($menus->lastPage(), $menus->currentPage() + 2)) as $page => $url)
+                        @if ($page == $menus->currentPage())
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-xs font-black text-white shadow-md">
+                                {{ $page }}
+                            </span>
+                        @else
+                            <a href="{{ $url }}#menu" class="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-300 bg-white text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:border-brand-300 hover:text-brand-700 active:scale-95">
+                                {{ $page }}
+                            </a>
+                        @endif
+                    @endforeach
+
+                    {{-- Tombol Selanjutnya --}}
+                    @if ($menus->hasMorePages())
+                        <a href="{{ $menus->nextPageUrl() }}#menu" class="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 active:scale-95">
+                            <span class="hidden sm:inline">Selanjutnya</span> →
+                        </a>
+                    @else
+                        <span class="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-xs font-semibold text-stone-400 cursor-not-allowed">
+                            <span class="hidden sm:inline">Selanjutnya</span> →
+                        </span>
+                    @endif
+                </div>
+            </div>
+        @endif
     </section>
 
     {{-- Cara Pemesanan --}}
-    <section id="cara-pesan" class="bg-white py-14">
+    <section id="cara-pesan" class="bg-white py-10 sm:py-14">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="mb-10 text-center">
+            <div class="mb-8 sm:mb-10 text-center">
                 <span class="text-xs font-bold uppercase tracking-wider text-brand-600">
                     Mudah & Cepat
                 </span>
-                <h2 class="mt-1 text-3xl font-extrabold text-stone-900">
+                <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-stone-900">
                     Cara Pemesanan
                 </h2>
-                <p class="mt-2 text-stone-500">
+                <p class="mt-2 text-xs sm:text-sm text-stone-500 max-w-md mx-auto">
                     Bisa memesan lebih dari satu menu sekaligus dalam sekali transaksi.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-                <div class="rounded-2xl border border-stone-200 p-6 text-center">
-                    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-2xl">
+            <div class="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+                <div class="rounded-2xl border border-stone-200 p-5 sm:p-6 text-center">
+                    <div class="mx-auto mb-3 sm:mb-4 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-brand-100 text-xl sm:text-2xl">
                         🍱
                     </div>
-                    <h3 class="font-bold text-stone-900">1. Pilih Menu</h3>
-                    <p class="mt-2 text-sm text-stone-500">
+                    <h3 class="text-base font-bold text-stone-900">1. Pilih Menu</h3>
+                    <p class="mt-2 text-xs sm:text-sm text-stone-500 leading-relaxed">
                         Klik tombol <strong>+ Pesan Sekarang</strong> pada menu-menu yang ingin kamu santap.
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-stone-200 p-6 text-center">
-                    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-2xl">
+                <div class="rounded-2xl border border-stone-200 p-5 sm:p-6 text-center">
+                    <div class="mx-auto mb-3 sm:mb-4 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-brand-100 text-xl sm:text-2xl">
                         📝
                     </div>
-                    <h3 class="font-bold text-stone-900">2. Atur Porsi & Data Diri</h3>
-                    <p class="mt-2 text-sm text-stone-500">
+                    <h3 class="text-base font-bold text-stone-900">2. Atur Porsi & Data Diri</h3>
+                    <p class="mt-2 text-xs sm:text-sm text-stone-500 leading-relaxed">
                         Buka keranjang pesanan, sesuaikan jumlah porsi tiap menu, dan masukkan namamu.
                     </p>
                 </div>
 
-                <div class="rounded-2xl border border-stone-200 p-6 text-center">
-                    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-2xl">
+                <div class="rounded-2xl border border-stone-200 p-5 sm:p-6 text-center">
+                    <div class="mx-auto mb-3 sm:mb-4 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-brand-100 text-xl sm:text-2xl">
                         🛵
                     </div>
-                    <h3 class="font-bold text-stone-900">3. Konfirmasi Pesanan</h3>
-                    <p class="mt-2 text-sm text-stone-500">
+                    <h3 class="text-base font-bold text-stone-900">3. Konfirmasi Pesanan</h3>
+                    <p class="mt-2 text-xs sm:text-sm text-stone-500 leading-relaxed">
                         Pesanan tersimpan dengan status pending dan siap diproses oleh Dapur Mama Rina.
                     </p>
                 </div>
@@ -393,30 +516,30 @@
         </div>
     </section>
 
-    {{-- Lokasi Kami (Dari Branch backend-api) --}}
-    <section id="lokasi" class="bg-stone-50 py-14">
+    {{-- Lokasi Kami (Google Maps Responsif) --}}
+    <section id="lokasi" class="bg-stone-50 py-10 sm:py-14">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            <div class="rounded-2xl sm:rounded-3xl border border-stone-200 bg-white p-5 sm:p-8 shadow-sm">
                 <div class="mb-6 text-center">
                     <span class="text-xs font-bold uppercase tracking-wider text-brand-600">
                         Lokasi
                     </span>
-                    <h2 class="mt-1 text-3xl font-extrabold text-stone-900">
+                    <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-stone-900">
                         Kantor & Lokasi Dapur Mama Rina
                     </h2>
                 </div>
 
                 <div class="grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-center">
-                    <div class="rounded-2xl border border-stone-200 bg-stone-50 p-5">
+                    <div class="rounded-xl sm:rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:p-5">
                         <div class="mb-3 flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-xl">📍</div>
+                            <div class="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-brand-100 text-lg sm:text-xl shrink-0">📍</div>
                             <div>
-                                <p class="text-sm font-semibold uppercase tracking-wide text-stone-500">Alamat</p>
-                                <p class="text-lg font-bold text-stone-900">Dapur Mama Rina</p>
+                                <p class="text-xs sm:text-sm font-semibold uppercase tracking-wide text-stone-500">Alamat</p>
+                                <p class="text-base sm:text-lg font-bold text-stone-900">Dapur Mama Rina</p>
                             </div>
                         </div>
 
-                        <p class="text-base leading-relaxed text-stone-600">
+                        <p class="text-xs sm:text-base leading-relaxed text-stone-600 break-words">
                             633H+3QM, Padang Sakti, Kec. Muara Satu, Kota Lhokseumawe, Aceh 24355
                         </p>
 
@@ -424,23 +547,24 @@
                             href="https://www.google.com/maps/search/?api=1&query=633H%2B3QM%2C+Padang+Sakti%2C+Kec.+Muara+Satu%2C+Kota+Lhokseumawe%2C+Aceh+24355"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
+                            class="mt-4 sm:mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-brand-700 active:scale-95"
                         >
                             <span>🧭</span>
                             Buka di Google Maps
                         </a>
                     </div>
 
-                    <div class="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+                    <div class="overflow-hidden rounded-xl sm:rounded-2xl border border-stone-200 bg-stone-100 h-56 sm:h-64 md:h-72 w-full">
                         <iframe
                             src="https://www.google.com/maps?q=633H%2B3QM%2C%20Padang%20Sakti%2C%20Kec.%20Muara%20Satu%2C%20Kota%20Lhokseumawe%2C%20Aceh%2024355&output=embed"
                             width="100%"
-                            height="260"
+                            height="100%"
                             style="border:0;"
                             allowfullscreen=""
                             loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade"
                             title="Lokasi Dapur Mama Rina"
+                            class="w-full h-full"
                         ></iframe>
                     </div>
                 </div>
@@ -454,67 +578,67 @@
             <img
                 src="{{ asset('storage/menus/logo-dapur-mama-rina.jpeg') }}"
                 alt="Logo Dapur Mama Rina"
-                class="mx-auto mb-3 h-20 w-auto object-contain"
+                class="mx-auto mb-3 h-16 sm:h-20 w-auto object-contain"
             >
-            <p class="font-bold text-brand-800">Dapur Mama Rina — Since 2023</p>
-            <p class="mt-1 text-sm font-medium text-brand-600">
+            <p class="text-sm sm:text-base font-bold text-brand-800">Dapur Mama Rina — Since 2023</p>
+            <p class="mt-1 text-xs sm:text-sm font-medium text-brand-600">
                 Spesial Ayam Geprek Sambel Ijo
             </p>
-            <p class="mt-4 text-xs text-stone-400">
+            <p class="mt-4 text-[11px] sm:text-xs text-stone-400">
                 &copy; {{ date('Y') }} Dapur Mama Rina. Hak cipta dilindungi.
             </p>
         </div>
     </footer>
 
-    {{-- Floating Bar Ringkasan Pesanan --}}
-    <div id="floatingCartBar" class="fixed bottom-5 left-4 right-4 z-40 mx-auto hidden max-w-2xl transform transition-all duration-300">
-        <div class="flex items-center justify-between gap-4 rounded-2xl bg-stone-900/95 p-3.5 sm:p-4 text-white shadow-2xl backdrop-blur border border-stone-700">
-            <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-lg font-bold">
+    {{-- Floating Bar Ringkasan Pesanan (Responsif) --}}
+    <div id="floatingCartBar" class="fixed bottom-3 left-3 right-3 sm:bottom-5 sm:left-4 sm:right-4 z-40 mx-auto hidden max-w-2xl transform transition-all duration-300">
+        <div class="flex items-center justify-between gap-2.5 sm:gap-4 rounded-2xl bg-stone-900/95 p-3 sm:p-4 text-white shadow-2xl backdrop-blur border border-stone-700">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-brand-600 text-base sm:text-lg font-bold shrink-0">
                     🛒
                 </div>
-                <div>
-                    <p id="floatingCartTitle" class="text-sm font-bold">0 Menu Dipilih</p>
-                    <p id="floatingCartTotal" class="text-xs text-brand-400 font-semibold">Rp 0</p>
+                <div class="min-w-0">
+                    <p id="floatingCartTitle" class="truncate text-xs sm:text-sm font-bold">0 Menu Dipilih</p>
+                    <p id="floatingCartTotal" class="text-[11px] sm:text-xs text-brand-400 font-semibold">Rp 0</p>
                 </div>
             </div>
             <button
                 type="button"
                 onclick="bukaKeranjang()"
-                class="flex items-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow transition active:scale-95"
+                class="shrink-0 flex items-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow transition active:scale-95"
             >
                 <span>Lihat Keranjang</span>
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </button>
         </div>
     </div>
 
-    {{-- Slide-Over Drawer Keranjang Pesanan Multi-Menu --}}
+    {{-- Slide-Over Drawer Keranjang Pesanan Multi-Menu (Full-width on Mobile) --}}
     <div id="cartBackdrop" onclick="tutupKeranjang()" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
 
-    <aside id="cartDrawer" class="fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-md translate-x-full flex-col border-l border-stone-200 bg-white shadow-2xl transition-transform duration-300">
-        <div class="flex items-center justify-between border-b border-stone-200 bg-stone-50 px-5 py-4">
+    <aside id="cartDrawer" class="fixed bottom-0 right-0 top-0 z-50 flex w-full sm:max-w-md translate-x-full flex-col border-l border-stone-200 bg-white shadow-2xl transition-transform duration-300">
+        <div class="flex items-center justify-between border-b border-stone-200 bg-stone-50 px-4 sm:px-5 py-3.5 sm:py-4">
             <div>
-                <h3 class="text-lg font-extrabold text-stone-900">Keranjang Pesanan</h3>
-                <p class="text-xs text-stone-500">Pesan banyak menu dalam 1 transaksi</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-stone-900">Keranjang Pesanan</h3>
+                <p class="text-[11px] sm:text-xs text-stone-500">Pesan banyak menu dalam 1 transaksi</p>
             </div>
             <button type="button" onclick="tutupKeranjang()" class="rounded-xl p-2 text-stone-400 hover:bg-stone-200 hover:text-stone-700 transition" aria-label="Tutup Keranjang">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-5">
-            <div id="cartEmptyState" class="py-12 text-center text-stone-500">
-                <div class="mb-3 text-5xl">🛒</div>
-                <p class="text-sm font-bold text-stone-700">Keranjang masih kosong</p>
-                <p class="mt-1 text-xs text-stone-400 leading-relaxed max-w-xs mx-auto">
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+            <div id="cartEmptyState" class="py-10 sm:py-12 text-center text-stone-500">
+                <div class="mb-3 text-4xl sm:text-5xl">🛒</div>
+                <p class="text-xs sm:text-sm font-bold text-stone-700">Keranjang masih kosong</p>
+                <p class="mt-1 text-[11px] sm:text-xs text-stone-400 leading-relaxed max-w-xs mx-auto">
                     Silakan klik tombol <strong>"+ Pesan Sekarang"</strong> pada menu yang ingin kamu pesan.
                 </p>
             </div>
 
-            <div id="cartItemsContainer" class="space-y-3"></div>
+            <div id="cartItemsContainer" class="space-y-2.5 sm:space-y-3"></div>
 
-            <form id="multiOrderForm" action="{{ route('order.store') }}" method="POST" class="mt-6 hidden border-t border-stone-200 pt-5 space-y-4">
+            <form id="multiOrderForm" action="{{ route('order.store') }}" method="POST" class="mt-5 sm:mt-6 hidden border-t border-stone-200 pt-4 sm:pt-5 space-y-3.5 sm:space-y-4">
                 @csrf
 
                 <div id="hiddenItemsContainer"></div>
@@ -529,7 +653,7 @@
                         name="nama_pelanggan"
                         required
                         placeholder="Masukkan nama lengkap kamu"
-                        class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                        class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-xs sm:text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                     >
                 </div>
 
@@ -541,27 +665,27 @@
                         id="selectMetodePembayaran"
                         name="metode_pembayaran"
                         required
-                        class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                        class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                     >
                         <option value="tunai">💵 Bayar Tunai di Tempat (Cash)</option>
                         <option value="qris">📱 QRIS Instan</option>
                     </select>
                 </div>
 
-                <div class="rounded-xl bg-brand-50 border border-brand-200 p-3.5 text-xs text-brand-900 leading-relaxed">
+                <div class="rounded-xl bg-brand-50 border border-brand-200 p-3 sm:p-3.5 text-xs text-brand-900 leading-relaxed">
                     💡 Semua menu di atas akan diproses dalam <strong>1 nomor pesanan</strong> dengan status <strong>Pending</strong>.
                 </div>
             </form>
         </div>
 
-        <div id="cartFooterArea" class="border-t border-stone-200 bg-stone-50 p-5 space-y-3">
+        <div id="cartFooterArea" class="border-t border-stone-200 bg-stone-50 p-4 sm:p-5 space-y-2.5 sm:space-y-3">
             <div class="flex items-center justify-between text-xs text-stone-500">
                 <span>Total Porsi:</span>
                 <span id="drawerTotalItems" class="font-bold text-stone-800">0 Porsi</span>
             </div>
-            <div class="flex items-center justify-between border-t border-stone-200 pt-2 text-base font-extrabold text-stone-900">
+            <div class="flex items-center justify-between border-t border-stone-200 pt-2 text-sm sm:text-base font-extrabold text-stone-900">
                 <span>Total Bayar:</span>
-                <span id="drawerTotalPrice" class="text-lg text-brand-700">Rp 0</span>
+                <span id="drawerTotalPrice" class="text-base sm:text-lg text-brand-700">Rp 0</span>
             </div>
 
             <button
@@ -569,7 +693,7 @@
                 type="button"
                 onclick="submitMultiOrder()"
                 disabled
-                class="w-full rounded-xl bg-brand-600 py-3.5 px-4 text-center text-sm font-bold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-stone-300"
+                class="w-full rounded-xl bg-brand-600 py-3 sm:py-3.5 px-4 text-center text-xs sm:text-sm font-bold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-stone-300 active:scale-95"
             >
                 Konfirmasi Pesanan Sekarang
             </button>
@@ -577,7 +701,7 @@
     </aside>
 
     {{-- Toast Notifikasi --}}
-    <div id="toastNotification" class="fixed top-6 right-6 z-50 hidden rounded-2xl bg-stone-900 text-white px-4 py-3 shadow-2xl border border-stone-700 text-xs sm:text-sm font-semibold animate-toast">
+    <div id="toastNotification" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 hidden rounded-2xl bg-stone-900 text-white px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-2xl border border-stone-700 text-xs sm:text-sm font-semibold animate-toast">
         <span id="toastMessage"></span>
     </div>
 
@@ -605,7 +729,7 @@
 
             heroDots.forEach((dot, idx) => {
                 if (idx === currentHeroSlide) {
-                    dot.className = 'hero-dot h-2 w-6 rounded-full bg-white transition-all duration-300';
+                    dot.className = 'hero-dot h-2 w-5 sm:w-6 rounded-full bg-white transition-all duration-300';
                 } else {
                     dot.className = 'hero-dot h-2 w-2 rounded-full bg-white/50 transition-all duration-300';
                 }
@@ -719,20 +843,20 @@
                 totalHarga += subtotal;
 
                 return `
-                    <div class="flex items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-3">
-                        <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-stone-200">
-                            ${item.gambar ? `<img src="${item.gambar}" alt="${item.nama}" class="h-full w-full object-cover">` : `<span class="text-xl">🍽️</span>`}
+                    <div class="flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-2.5 sm:p-3">
+                        <div class="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-stone-200">
+                            ${item.gambar ? `<img src="${item.gambar}" alt="${item.nama}" class="h-full w-full object-cover">` : `<span class="text-lg sm:text-xl">🍽️</span>`}
                         </div>
-                        <div class="flex-1 min-w-0">
+                        <div class="flex-1 min-w-0 pr-1">
                             <h4 class="truncate text-xs font-bold text-stone-900">${item.nama}</h4>
                             <p class="text-xs font-semibold text-brand-700 mt-0.5">${formatRupiah(item.harga)}</p>
-                            <p class="text-[11px] text-stone-400">Subtotal: ${formatRupiah(subtotal)}</p>
+                            <p class="text-[10px] sm:text-[11px] text-stone-400">Sub: ${formatRupiah(subtotal)}</p>
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="ubahJumlahItem(${item.id}, -1)" class="flex h-7 w-7 items-center justify-center rounded-lg border border-stone-300 bg-white text-xs font-bold text-stone-700 hover:bg-stone-100">-</button>
+                        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                            <button type="button" onclick="ubahJumlahItem(${item.id}, -1)" class="flex h-8 w-8 items-center justify-center rounded-lg border border-stone-300 bg-white text-xs font-bold text-stone-700 hover:bg-stone-100 active:scale-95">-</button>
                             <span class="w-5 text-center text-xs font-extrabold text-stone-900">${item.jumlah}</span>
-                            <button type="button" onclick="ubahJumlahItem(${item.id}, 1)" class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white hover:bg-brand-700">+</button>
-                            <button type="button" onclick="hapusItem(${item.id})" class="ml-1 text-stone-400 hover:text-red-500" title="Hapus menu">
+                            <button type="button" onclick="ubahJumlahItem(${item.id}, 1)" class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-xs font-bold text-white hover:bg-brand-700 active:scale-95">+</button>
+                            <button type="button" onclick="hapusItem(${item.id})" class="ml-1 p-1 text-stone-400 hover:text-red-500 active:scale-95" title="Hapus menu">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                         </div>
