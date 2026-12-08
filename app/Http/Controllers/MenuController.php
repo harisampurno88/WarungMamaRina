@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class MenuController extends Controller
 {
@@ -29,31 +28,17 @@ class MenuController extends Controller
     }
 
     // Menyimpan data menu baru ke database
-    
-public function store(Request $request)
-{
-    $validated = $request->validate([
-        'nama' => 'required|string|max:255',
-        'deskripsi' => 'nullable|string',
-        'harga' => 'required|integer|min:0',
-        'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        'is_available' => 'nullable|boolean',
-    ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'harga' => 'required|numeric',
+            'is_available' => 'boolean'
+        ]);
 
-    $validated['is_available'] = $request->boolean('is_available');
-
-    if ($request->hasFile('gambar')) {
-        $validated['gambar'] = $request->file('gambar')
-            ->store('menus', 'public');
+        Menu::create($request->all());
+        return redirect()->route('menu.index');
     }
-
-    Menu::create($validated);
-
-    return redirect()
-        ->route('menu.index')
-        ->with('success', 'Menu berhasil ditambahkan.');
-}
-
 
     // Menampilkan form edit menu (Tugas Frontend)
     public function edit(Menu $menu)
@@ -62,56 +47,16 @@ public function store(Request $request)
     }
 
     // Memperbarui data menu di database
-    
-public function update(Request $request, Menu $menu)
-{
-    $validated = $request->validate([
-        'nama' => 'required|string|max:255',
-        'deskripsi' => 'nullable|string',
-        'harga' => 'required|integer|min:0',
-        'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        'is_available' => 'nullable|boolean',
-    ]);
-
-    $validated['is_available'] = $request->boolean('is_available');
-
-    if ($request->hasFile('gambar')) {
-        $gambarLama = $menu->gambar;
-
-        $validated['gambar'] = $request->file('gambar')
-            ->store('menus', 'public');
-
-        if ($gambarLama) {
-            Storage::disk('public')->delete($gambarLama);
-        }
+    public function update(Request $request, Menu $menu)
+    {
+        $menu->update($request->all());
+        return redirect()->route('menu.index');
     }
-
-    $menu->update($validated);
-
-    return redirect()
-        ->route('menu.index')
-        ->with('success', 'Menu berhasil diperbarui.');
-}
-
 
     // Menghapus menu dari database
-   
-public function destroy(Menu $menu)
-{
-    // Simpan lokasi foto sebelum data menu dihapus
-    $gambar = $menu->gambar;
-
-    // Hapus data menu dari database
-    $menu->delete();
-
-    // Hapus file foto jika menu memilikinya
-    if ($gambar) {
-        Storage::disk('public')->delete($gambar);
+    public function destroy(Menu $menu)
+    {
+        $menu->delete();
+        return redirect()->route('menu.index');
     }
-
-    return redirect()
-        ->route('menu.index')
-        ->with('success', 'Menu berhasil dihapus.');
-}
-
 }
