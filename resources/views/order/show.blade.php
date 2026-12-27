@@ -236,31 +236,32 @@
             </h2>
 
             @if ($order->metode_pembayaran === 'qris')
-                <p class="mt-2 text-xs sm:text-sm text-stone-500 max-w-md mx-auto leading-relaxed">
+                <h3 class="text-lg sm:text-xl font-bold text-stone-900">Instruksi Pembayaran</h3>
+                <p class="mt-2 text-sm text-stone-500 max-w-md mx-auto">
                     Pindai kode QRIS di bawah ini melalui aplikasi GoPay, OVO, Dana, BCA, atau mobile banking Anda.
                 </p>
 
-                <div class="mx-auto mt-5 flex h-56 w-56 items-center justify-center rounded-2xl border-2 border-brand-200 bg-brand-50/50 p-4 shadow-inner">
-                    <svg viewBox="0 0 21 21" class="h-full w-full" role="img" aria-label="QRIS Demo Dapur Mama Rina">
-                        <rect width="21" height="21" fill="white"/>
-                        <g fill="#19300e">
-                            <path d="M1 1h7v7H1z M2 2v5h5V2z M3 3h3v3H3z"/>
-                            <path d="M13 1h7v7h-7z M14 2v5h5V2z M15 3h3v3h-3z"/>
-                            <path d="M1 13h7v7H1z M2 14v5h5v-5z M3 15h3v3H3z"/>
-                            <path d="M9 1h2v2H9z M9 5h2v2H9z M9 9h2v2H9z M12 9h2v2h-2z"/>
-                            <path d="M16 9h2v2h-2z M19 9h1v3h-1z M9 13h2v2H9z"/>
-                            <path d="M12 13h2v2h-2z M15 13h2v2h-2z M18 14h2v2h-2z"/>
-                            <path d="M9 16h2v2H9z M12 17h2v3h-2z M15 17h2v2h-2z M18 19h2v1h-2z"/>
-                            <path d="M10 3h2v1h-2z M12 5h1v2h-1z M15 10h1v2h-1z"/>
-                        </g>
-                    </svg>
+                <div class="my-6 flex flex-col items-center justify-center gap-3">
+                    <div class="w-60 sm:w-64 rounded-2xl border-2 border-brand-200 bg-white p-3 shadow-sm">
+                        <img src="{{ asset('images/qris.jpeg') }}"
+                            alt="QRIS Pembayaran Dapur Mama Rina"
+                            class="w-full h-auto rounded-xl object-contain">
+                    </div>
+
+                    <a href="{{ asset('images/qris.jpeg') }}" download="QRIS-Dapur-Mama-Rina.png"
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800 hover:underline print:hidden">
+                        ⬇️ Unduh Gambar QRIS
+                    </a>
                 </div>
+
+{{-- Biarkan blok Nominal Bayar & teks "Pastikan nama penerima..." tetap di bawah sini --}}
+
 
                 <div class="mt-4 inline-block rounded-xl bg-brand-100 px-3.5 py-1.5 text-xs font-bold text-brand-800">
                     Nominal Bayar: Rp {{ number_format($order->total_harga, 0, ',', '.') }}
                 </div>
-                <p class="mt-2 text-[11px] text-stone-400">
-                    💡 Kode di atas merupakan simulasi antarmuka untuk demo Capstone Project.
+                <p class="mt-2 text-xs text-stone-500">
+                    Pastikan nama penerima sesuai sebelum menyelesaikan pembayaran.
                 </p>
             @else
                 <div class="mx-auto mt-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-2xl shadow-inner">
@@ -306,5 +307,22 @@
         <p class="mt-1">&copy; {{ date('Y') }} Dapur Mama Rina. Hak cipta dilindungi.</p>
     </footer>
 
+      @if (in_array($order->status, ['pending', 'diproses']))
+    <script>
+        (function () {
+            const statusAwal = "{{ $order->status }}";
+            setInterval(async () => {
+                try {
+                    const res = await fetch("{{ route('order.status', $order->id) }}");
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data.status && data.status !== statusAwal) {
+                        window.location.reload();
+                    }
+                } catch (e) {}
+            }, 5000);
+        })();
+    </script>
+    @endif
 </body>
 </html>

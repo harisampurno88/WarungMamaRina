@@ -15,6 +15,18 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+
+                    <x-nav-link :href="route('menu.index')" :active="request()->routeIs('menu.*')">
+                        Kelola Menu
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')">
+                        <span class="flex items-center gap-1.5">
+                            <span>Pesanan Masuk</span>
+                            <span id="badgePesananPending"
+                                  class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white">0</span>
+                        </span>
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -70,6 +82,18 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('menu.index')" :active="request()->routeIs('menu.*')">
+                Kelola Menu
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')">
+                <span class="flex items-center gap-2">
+                    <span>Pesanan Masuk</span>
+                    <span id="badgePesananPendingMobile"
+                          class="hidden px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white">0</span>
+                </span>
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
@@ -98,3 +122,89 @@
         </div>
     </div>
 </nav>
+
+{{-- Notifikasi Pop-up Pesanan Baru Masuk --}}
+<div id="toastPesananBaru"
+     class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-emerald-800 text-white rounded-2xl shadow-2xl p-4 border border-emerald-600">
+    <div class="flex items-start gap-3">
+        <span class="text-2xl leading-none">🔔</span>
+        <div class="flex-1">
+            <p class="font-bold text-sm">Pesanan Baru Masuk!</p>
+            <p id="teksToastPesanan" class="text-xs text-emerald-100 mt-1"></p>
+            <a href="{{ route('admin.orders.index') }}"
+               class="inline-block mt-2.5 px-3 py-1.5 rounded-lg bg-white text-emerald-800 text-xs font-bold hover:bg-emerald-50">
+                Lihat Pesanan
+            </a>
+        </div>
+        <button type="button" onclick="document.getElementById('toastPesananBaru').classList.add('hidden')"
+                class="text-emerald-200 hover:text-white text-sm">✕</button>
+    </div>
+</div>
+
+<script>
+(function () {
+    let lastOrderId = null;
+
+    function bunyiLoncengAdmin() {
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            [880, 1174.66].forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+                gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i * 0.14 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + i * 0.14);
+                osc.stop(ctx.currentTime + i * 0.14 + 0.28);
+            });
+        } catch (e) {}
+    }
+
+    async function cekPesanan() {
+        try {
+            const res = await fetch("{{ route('admin.orders.checkNew') }}", {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+
+            ['badgePesananPending', 'badgePesananPendingMobile'].forEach(id => {
+                const badge = document.getElementById(id);
+                if (!badge) return;
+                if (data.pending_count > 0) {
+                    badge.textContent = data.pending_count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            });
+
+            if (lastOrderId !== null && data.latest_id > lastOrderId) {
+                bunyiLoncengAdmin();
+                const toast = document.getElementById('toastPesananBaru');
+                const teks = document.getElementById('teksToastPesanan');
+                if (toast && teks) {
+                    const nomor = String(data.latest_id).padStart(5, '0');
+                    teks.textContent = `Pesanan #${nomor} dari ${data.latest_customer} (Rp ${data.latest_total})`;
+                    toast.classList.remove('hidden');
+                }
+
+                if (window.location.pathname.includes('/admin/pesanan')) {
+                    setTimeout(() => window.location.reload(), 1800);
+                }
+            }
+
+            lastOrderId = data.latest_id;
+        } catch (e) {}
+    }
+
+    cekPesanan();
+    setInterval(cekPesanan, 5000);
+})();
+</script>

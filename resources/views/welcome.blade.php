@@ -87,6 +87,12 @@
 
             {{-- Tombol Aksi Kanan (Ringkas & Pas di HP) --}}
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <button type="button" id="btnToggleSuara" onclick="toggleSuara()" title="Aktifkan/Matikan Suara"
+                class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-stone-200 bg-white text-brand-700 hover:bg-brand-50 transition-colors shrink-0"
+                aria-label="Toggle suara">
+                    <span id="ikonSuara" class="text-base leading-none">🔊</span>
+                </button>
+
                 {{-- Tombol Buka Keranjang Pesanan --}}
                 <button
                     type="button"
@@ -255,7 +261,7 @@
                     Menu Pilihan Hari Ini
                 </h2>
                 <p class="mt-1 text-xs sm:text-sm text-stone-500">
-                    Klik <strong>"+ Pesan Sekarang"</strong> untuk menambahkan menu ke dalam satu pesanan.
+                    Klik <strong>"Pesan Sekarang"</strong> untuk menambahkan menu ke dalam satu pesanan.
                 </p>
             </div>
 
@@ -371,7 +377,7 @@
                                     class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 sm:py-3 text-center text-xs sm:text-sm font-bold text-white shadow-md transition duration-200 hover:bg-brand-700 active:scale-95"
                                 >
                                     <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                                    + Pesan Sekarang
+                                    Pesan Sekarang
                                 </button>
                             @else
                                 <button
@@ -489,7 +495,7 @@
                     </div>
                     <h3 class="text-base font-bold text-stone-900">1. Pilih Menu</h3>
                     <p class="mt-2 text-xs sm:text-sm text-stone-500 leading-relaxed">
-                        Klik tombol <strong>+ Pesan Sekarang</strong> pada menu-menu yang ingin kamu santap.
+                        Klik tombol <strong>Pesan Sekarang</strong> pada menu-menu yang ingin kamu santap.
                     </p>
                 </div>
 
@@ -632,7 +638,7 @@
                 <div class="mb-3 text-4xl sm:text-5xl">🛒</div>
                 <p class="text-xs sm:text-sm font-bold text-stone-700">Keranjang masih kosong</p>
                 <p class="mt-1 text-[11px] sm:text-xs text-stone-400 leading-relaxed max-w-xs mx-auto">
-                    Silakan klik tombol <strong>"+ Pesan Sekarang"</strong> pada menu yang ingin kamu pesan.
+                    Silakan klik tombol <strong>"Pesan Sekarang"</strong> pada menu yang ingin kamu pesan.
                 </p>
             </div>
 
@@ -767,6 +773,7 @@
         }
 
         function tambahKePesanan(menuId, namaMenu, harga, gambarUrl) {
+            suaraTambahMenu();
             const existing = keranjangPesanan.find(item => item.id === menuId);
             if (existing) {
                 existing.jumlah += 1;
@@ -785,6 +792,7 @@
         }
 
         function ubahJumlahItem(menuId, delta) {
+            suaraKlikRingan();
             const idx = keranjangPesanan.findIndex(item => item.id === menuId);
             if (idx === -1) return;
 
@@ -797,6 +805,7 @@
         }
 
         function hapusItem(menuId) {
+            suaraHapus();
             keranjangPesanan = keranjangPesanan.filter(item => item.id !== menuId);
             perbaruiTampilanKeranjang();
         }
@@ -876,6 +885,7 @@
         }
 
         function bukaKeranjang() {
+            suaraKlikRingan();
             const backdrop = document.getElementById('cartBackdrop');
             const drawer = document.getElementById('cartDrawer');
 
@@ -899,25 +909,228 @@
         }
 
         function submitMultiOrder() {
+            if (sedangMengirimPesanan) return;
+
             if (keranjangPesanan.length === 0) {
-                munculkanToast('⚠️ Pilih minimal 1 menu terlebih dahulu!');
+                suaraPeringatan();
+                alert('Daftar pesanan kamu masih kosong. Silakan pilih menu terlebih dahulu.');
                 return;
             }
 
-            const namaInput = document.getElementById('inputNamaPelanggan');
-            if (!namaInput.value.trim()) {
-                namaInput.focus();
-                munculkanToast('⚠️ Mohon masukkan nama pemesan!');
+            const inputNama = document.getElementById('inputNamaPelanggan');
+            if (!inputNama.value.trim()) {
+                suaraPeringatan();
+                inputNama.focus();
+                alert('Mohon isi nama pelanggan terlebih dahulu.');
                 return;
-            }
-
-            document.getElementById('multiOrderForm').submit();
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            resetHeroTimer();
-            perbaruiTampilanKeranjang();
+        sedangMengirimPesanan = true;
+        sembunyikanBannerSambutan();
+
+        suaraTerimaKasihPesanan(() => {
+            document.getElementById('multiOrderForm').submit();
         });
+        }
+
+        // ==========================================
+        // ENGINE SUARA INTERAKTIF (AUDIO ASLI WAV)
+        // ==========================================
+        let audioCtx = null;
+        let suaraAktif = localStorage.getItem('dmr_suara_aktif') !== 'false';
+        let sambutanSudahDiputar = false;
+        let sedangMengirimPesanan = false;
+
+        const audioSambutan = new Audio("{{ asset('audio/selamat_datang.wav') }}");
+        const audioTerimaKasih = new Audio("{{ asset('audio/terima_kasih.wav') }}");
+        audioSambutan.preload = 'auto';
+        audioTerimaKasih.preload = 'auto';
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function mainkanNada(frekuensi, durasi = 0.12, tipe = 'sine', volume = 0.10, tunda = 0) {
+            if (!suaraAktif) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const mulai = ctx.currentTime + tunda;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = tipe;
+            osc.frequency.setValueAtTime(frekuensi, mulai);
+            gain.gain.setValueAtTime(0.001, mulai);
+            gain.gain.exponentialRampToValueAtTime(volume, mulai + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, mulai + durasi);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(mulai);
+            osc.stop(mulai + durasi + 0.02);
+        }
+
+        // Efek klik ringan untuk keranjang
+        function suaraTambahMenu() {
+            mainkanNada(587.33, 0.09, 'triangle', 0.11, 0.00);
+            mainkanNada(880.00, 0.14, 'sine', 0.11, 0.06);
+        }
+        function suaraKlikRingan() {
+            mainkanNada(660, 0.06, 'sine', 0.07, 0.00);
+        }
+        function suaraHapus() {
+            mainkanNada(360, 0.09, 'sine', 0.08, 0.00);
+            mainkanNada(260, 0.12, 'sine', 0.08, 0.06);
+        }
+        function suaraPeringatan() {
+            mainkanNada(240, 0.12, 'sawtooth', 0.06, 0.00);
+            mainkanNada(200, 0.15, 'sawtooth', 0.06, 0.10);
+        }
+
+        function sembunyikanBannerSambutan() {
+            const btn = document.getElementById('bannerSuaraSambutan');
+            if (btn) btn.remove();
+        }
+
+        function tampilkanBannerSambutan() {
+            if (document.getElementById('bannerSuaraSambutan') || sambutanSudahDiputar || !suaraAktif) return;
+            const btn = document.createElement('button');
+            btn.id = 'bannerSuaraSambutan';
+            btn.type = 'button';
+            btn.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-9999 flex items-center gap-2 px-4 py-2.5 rounded-full bg-brand-600 text-white text-xs sm:text-sm font-medium shadow-lg hover:bg-brand-700 transition-all';
+            btn.innerHTML = '<span>🔊</span><span>Ketuk untuk dengar sapaan Dapur Mama Rina</span>';
+            btn.onclick = () => putarSuaraSambutan();
+            document.body.appendChild(btn);
+        }
+
+        // 1. Suara saat membuka web ("Selamat datang di Dapur Mama Rina")
+        function putarSuaraSambutan() {
+            if (!suaraAktif || sambutanSudahDiputar) return;
+            audioSambutan.currentTime = 0;
+            const playPromise = audioSambutan.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    sambutanSudahDiputar = true;
+                    sembunyikanBannerSambutan();
+                }).catch(() => {
+                    // Diblokir Autoplay Policy Chrome -> tunggu sentuhan/klik pertama
+                    tampilkanBannerSambutan();
+                });
+            }
+        }
+
+        function perbaruiIkonSuara() {
+            const ikon = document.getElementById('ikonSuara');
+            if (ikon) ikon.textContent = suaraAktif ? '🔊' : '🔇';
+        }
+
+        function toggleSuara() {
+            suaraAktif = !suaraAktif;
+            localStorage.setItem('dmr_suara_aktif', suaraAktif);
+            perbaruiIkonSuara();
+            if (!suaraAktif) {
+                audioSambutan.pause();
+                audioTerimaKasih.pause();
+                sembunyikanBannerSambutan();
+            } else {
+                getAudioContext();
+                suaraKlikRingan();
+            }
+        }
+
+        function inisialisasiSuaraSambutan() {
+            perbaruiIkonSuara();
+            if (!suaraAktif) return;
+
+            // Coba putar langsung saat halaman terbuka
+            putarSuaraSambutan();
+
+            // Jika diblokir browser, otomatis putar pada klik/sentuhan pertama di mana saja
+            const picuPertama = () => {
+                if (!sambutanSudahDiputar && !sedangMengirimPesanan) {
+                    putarSuaraSambutan();
+                }
+                window.removeEventListener('pointerdown', picuPertama);
+                window.removeEventListener('keydown', picuPertama);
+            };
+            window.addEventListener('pointerdown', picuPertama, { once: true });
+            window.addEventListener('keydown', picuPertama, { once: true });
+        }
+
+        // 2. Suara saat konfirmasi pesanan ("Terima kasih sudah memesan, tunggu pesanannya ya")
+        function submitMultiOrder() {
+            if (sedangMengirimPesanan) return;
+
+            if (keranjangPesanan.length === 0) {
+                suaraPeringatan();
+                alert('Daftar pesanan kamu masih kosong. Silakan pilih menu terlebih dahulu.');
+                return;
+            }
+
+            const inputNama = document.getElementById('inputNamaPelanggan');
+            if (!inputNama.value.trim()) {
+                suaraPeringatan();
+                inputNama.focus();
+                alert('Mohon isi nama pelanggan terlebih dahulu.');
+                return;
+            }
+
+            sedangMengirimPesanan = true;
+            sambutanSudahDiputar = true;
+            audioSambutan.pause();
+            sembunyikanBannerSambutan();
+
+            const kirimForm = (() => {
+                let sudahKirim = false;
+                return () => {
+                    if (!sudahKirim) {
+                        sudahKirim = true;
+                        document.getElementById('multiOrderForm').submit();
+                    }
+                };
+            })();
+
+            if (!suaraAktif) {
+                kirimForm();
+                return;
+            }
+
+            // Pengaman: tetap kirim form jika audio gagal dimuat
+            const batasTunggu = setTimeout(kirimForm, 3500);
+
+            audioTerimaKasih.currentTime = 0;
+            audioTerimaKasih.onended = () => {
+                clearTimeout(batasTunggu);
+                kirimForm();
+            };
+            audioTerimaKasih.onerror = () => {
+                clearTimeout(batasTunggu);
+                kirimForm();
+            };
+
+            const playPromise = audioTerimaKasih.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {
+                    clearTimeout(batasTunggu);
+                    kirimForm();
+                });
+            }
+        }
+
+        // Pastikan suara sambutan selalu diinisialisasi saat halaman siap
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                inisialisasiSuaraSambutan();
+            });
+        } else {
+            inisialisasiSuaraSambutan();
+        }
     </script>
 </body>
 </html>

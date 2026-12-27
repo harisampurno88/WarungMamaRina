@@ -25,7 +25,7 @@ class OrderController extends Controller
     // Menyimpan pesanan (Mendukung multi-menu sekaligus maupun single-menu)
     public function store(Request $request)
     {
-        // 1. Skenario Multi-Item (Contoh: Ayam Geprek + Tempe Goreng + Tortilla dalam 1x pesan)
+        // 1. Skenario Multi-Item
         if ($request->has('items') && is_array($request->items) && count($request->items) > 0) {
             $validated = $request->validate([
                 'nama_pelanggan' => 'required|string|max:255',
@@ -133,5 +133,71 @@ class OrderController extends Controller
         $order->load('orderItems.menu');
 
         return view('order.show', compact('order'));
+    }
+
+    // Halaman daftar pesanan masuk untuk Admin
+    public function adminIndex(Request $request)
+    {
+        $statusFilter = $request->query('status', 'semua');
+
+        $query = Order::with('orderItems.menu')->latest();
+
+        if (in_array($statusFilter, ['pending', 'diproses', 'selesai', 'dibatalkan'])) {
+            $query->where('status', $statusFilter);
+        }
+
+        $orders = $query->paginate(10)->withQueryString();
+
+        $totalPending = Order::where('status', 'pending')->count();
+        $totalDiproses = Order::where('status', 'diproses')->count();
+        $totalSelesai = Order::where('status', 'selesai')->count();
+        $totalSemua = Order::count();
+
+        return view('admin.orders.index', compact(
+            'orders',
+            'statusFilter',
+            'totalPending',
+            'totalDiproses',
+            'totalSelesai',
+            'totalSemua'
+        ));
+    }
+
+    // Ubah status pesanan oleh Admin
+    public function updateStatus(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:pending,diproses,selesai,dibatalkan',
+        ]);
+
+        $order->update(['status' => $validated['status']]);
+
+        return redirect()->back()->with(
+            'success',
+            'Status pesanan #' . str_pad($order->id, 5, '0', STR_PAD_LEFT) . ' berhasil diubah menjadi ' . strtoupper($validated['status']) . '.'
+        );
+    }
+
+    // Endpoint JSON untuk notifikasi real-time di halaman Admin
+    public function cekPesananBaru()
+    {
+        $pendingCount = Order::where('status', 'pending')->count();
+        $latest = Order::latest('id')->first();
+
+        return response()->json([
+            'pending_count'   => $pendingCount,
+            'latest_id'       => $latest ? $latest->id : 0,
+            'latest_customer' => $latest ? $latest->nama_pelanggan : null,
+            'latest_total'    => $latest ? number_format($latest->total_harga, 0, ',', '.') : '0',
+            'latest_status'   => $latest ? $latest->status : null,
+        ]);
+    }
+
+    // Endpoint JSON untuk update status otomatis di halaman struk pelanggan
+    public function cekStatusPelanggan(Order $order)
+    {
+        return response()->json([
+            'status' => $order->status,
+        ]);
     }
 }
