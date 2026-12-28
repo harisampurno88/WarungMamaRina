@@ -57,7 +57,7 @@
             {{-- Logo & Nama Brand (Terkunci 1 Baris pada Layar HP) --}}
             <a href="{{ route('katalog') }}" class="flex items-center gap-2 sm:gap-3 shrink min-w-0">
                 <img
-                    src="{{ asset('storage/menus/logo-dapur-mama-rina.jpeg') }}"
+                    src="{{ asset('images/logo-dapur-mama-rina.jpeg') }}"
                     alt="Logo Dapur Mama Rina"
                     class="h-9 sm:h-12 md:h-14 w-auto object-contain shrink-0"
                 >
@@ -183,7 +183,7 @@
                     {{-- Slide 1 --}}
                     <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100">
                         <img
-                            src="{{ asset('storage/menus/hero-warung.jpeg') }}"
+                            src="{{ asset('images/hero-warung.jpeg') }}"
                             alt="Paket Nasi Ayam Geprek Sambel Ijo"
                             class="h-full w-full object-cover"
                         >
@@ -200,7 +200,7 @@
                     {{-- Slide 2 --}}
                     <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0 pointer-events-none">
                         <img
-                            src="{{ asset('storage/menus/tempe-goreng-tepung.jpeg') }}"
+                            src="{{ asset('images/tempe-goreng-tepung.jpeg') }}"
                             alt="Tempe Goreng Tepung Crispy"
                             class="h-full w-full object-cover"
                         >
@@ -217,7 +217,7 @@
                     {{-- Slide 3 --}}
                     <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0 pointer-events-none">
                         <img
-                            src="{{ asset('storage/menus/terong-goreng-tepung.jpeg') }}"
+                            src="{{ asset('images/terong-goreng-tepung.jpeg') }}"
                             alt="Terong Goreng Tepung Crispy"
                             class="h-full w-full object-cover"
                         >
@@ -599,7 +599,7 @@
         <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
             <div class="mx-auto mb-3 inline-flex rounded-2xl bg-white p-2 shadow-md">
                 <img
-                    src="{{ asset('storage/menus/logo-dapur-mama-rina.jpeg') }}"
+                    src="{{ asset('images/logo-dapur-mama-rina.jpeg') }}"
                     alt="Logo Dapur Mama Rina"
                     class="h-14 sm:h-16 w-auto object-contain"
                 >
