@@ -1,226 +1,225 @@
-
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h2 class="text-xl font-bold text-gray-800">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2"
+                     style="background-color: #e0eed9; color: #2d531a;">
+                    <span>🌶️</span>
+                    <span>Dapur Mama Rina • Panel Admin</span>
+                </div>
+                <h2 class="font-bold text-2xl text-gray-900 leading-tight">
                     Kelola Menu Warung
                 </h2>
-                <p class="mt-1 text-sm text-gray-500">
-                    Kelola makanan dan minuman Warung Mama Rina.
+                <p class="text-sm text-gray-500 mt-0.5">
+                    Atur daftar makanan, minuman, harga, dan ketersediaan menu Dapur Mama Rina.
                 </p>
             </div>
 
-            <a href="{{ route('menu.create') }}"
-               class="mt-3 inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 sm:mt-0">
-                + Tambah Menu
-            </a>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('katalog') }}" target="_blank"
+                   class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border bg-white transition hover:bg-gray-50"
+                   style="border-color: #c2dfb5; color: #2d531a;">
+                    <span>🌐</span>
+                    <span>Lihat Beranda</span>
+                </a>
+                <a href="{{ route('menu.create') }}"
+                   class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                   style="background-color: #2d531a;">
+                    <span>+</span>
+                    <span>Tambah Menu</span>
+                </a>
+            </div>
         </div>
     </x-slot>
 
-    <div class="min-h-screen bg-gray-100 py-8 sm:py-12">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="py-8" style="background-color: #f7faf5; min-height: calc(100vh - 140px);">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            
-@if (session('success'))
-    <div
-        id="success-alert"
-        role="alert"
-        class="mb-6 flex items-center justify-between gap-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 transition-opacity duration-500"
-    >
-        <div class="flex items-center gap-2">
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5 shrink-0 text-green-600"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-            >
-                <path
-                    fill-rule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                    clip-rule="evenodd"
-                />
-            </svg>
+            {{-- Notifikasi Sukses / Error --}}
+            @if (session('success'))
+                <div class="rounded-2xl px-5 py-3.5 text-sm font-medium border flex items-center gap-2.5 shadow-sm"
+                     style="background-color: #e0eed9; border-color: #c2dfb5; color: #19300e;">
+                    <span>✅</span>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
 
-            <span>{{ session('success') }}</span>
-        </div>
+            @if (session('error'))
+                <div class="rounded-2xl bg-red-50 border border-red-200 px-5 py-3.5 text-sm font-medium text-red-700 flex items-center gap-2.5 shadow-sm">
+                    <span>⚠️</span>
+                    <span>{{ session('error') }}</span>
+                </div>
+            @endif
 
-        <button
-            type="button"
-            onclick="dismissSuccessAlert()"
-            aria-label="Tutup notifikasi"
-            class="shrink-0 rounded-md px-2 py-1 text-xl leading-none text-green-700 hover:bg-green-100 hover:text-green-900"
-        >
-            &times;
-        </button>
-    </div>
+            @php
+                $totalMenu = method_exists($menus, 'total') ? $menus->total() : $menus->count();
+                $menuTersedia = $menus->where('is_available', true)->count();
+                $menuHabis = $menus->where('is_available', false)->count();
+            @endphp
 
-    <script>
-        function dismissSuccessAlert() {
-            const alert = document.getElementById('success-alert');
-
-            if (alert) {
-                alert.classList.add('opacity-0');
-
-                setTimeout(() => {
-                    alert.remove();
-                }, 500);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(dismissSuccessAlert, 3000);
-        });
-    </script>
-@endif
-
-
-            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div class="rounded-xl bg-white p-5 shadow-sm">
-                    <p class="text-sm text-gray-500">Total Menu</p>
-                    <p class="mt-2 text-3xl font-bold text-gray-800">
-                        {{ $menus->count() }}
-                    </p>
+            {{-- Kartu Statistik --}}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border flex items-center justify-between"
+                     style="border-color: #e0eed9;">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Menu</p>
+                        <p class="text-3xl font-extrabold text-gray-900 mt-1">{{ $totalMenu }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Semua makanan & minuman</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"
+                         style="background-color: #f2f7ef;">
+                        🍽️
+                    </div>
                 </div>
 
-                <div class="rounded-xl bg-white p-5 shadow-sm">
-                    <p class="text-sm text-gray-500">Menu Tersedia</p>
-                    <p class="mt-2 text-3xl font-bold text-emerald-600">
-                        {{ $menus->where('is_available', true)->count() }}
-                    </p>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border flex items-center justify-between"
+                     style="border-color: #e0eed9;">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Menu Tersedia</p>
+                        <p class="text-3xl font-extrabold mt-1" style="color: #2d531a;">{{ $menuTersedia }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Tampil di katalog pelanggan</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"
+                         style="background-color: #e0eed9;">
+                        ✅
+                    </div>
                 </div>
 
-                <div class="rounded-xl bg-white p-5 shadow-sm">
-                    <p class="text-sm text-gray-500">Menu Tidak Tersedia</p>
-                    <p class="mt-2 text-3xl font-bold text-red-600">
-                        {{ $menus->where('is_available', false)->count() }}
-                    </p>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border flex items-center justify-between"
+                     style="border-color: #e0eed9;">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tidak Tersedia</p>
+                        <p class="text-3xl font-extrabold text-red-600 mt-1">{{ $menuHabis }}</p>
+                        <p class="text-xs text-gray-400 mt-1">Stok habis / disembunyikan</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center text-2xl">
+                        🚫
+                    </div>
                 </div>
             </div>
 
-            <div class="overflow-hidden rounded-xl bg-white shadow-sm">
-                <div class="border-b border-gray-200 px-6 py-5">
-                    <h3 class="text-lg font-semibold text-gray-800">
-                        Daftar Menu
-                    </h3>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Daftar menu yang tersimpan di database.
-                    </p>
+            {{-- Kartu Daftar Menu --}}
+            <div class="bg-white rounded-2xl shadow-sm border overflow-hidden" style="border-color: #e0eed9;">
+                {{-- Toolbar Pencarian & Filter --}}
+                <div class="p-5 sm:p-6 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+                     style="border-color: #e0eed9;">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900">Daftar Menu</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Kelola foto, deskripsi, harga, dan status setiap menu.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <div class="relative">
+                            <input type="text" id="cariMenuAdmin" placeholder="Cari nama menu..."
+                                   class="w-full sm:w-64 rounded-xl border border-gray-200 pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                                   style="--tw-ring-color: #3f7027;">
+                            <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
+                        </div>
+                        <select id="filterStatusAdmin"
+                                class="rounded-xl border border-gray-200 px-3.5 py-2 text-sm text-gray-700 bg-white focus:outline-none">
+                            <option value="semua">Semua Status</option>
+                            <option value="tersedia">Tersedia</option>
+                            <option value="habis">Tidak Tersedia</option>
+                        </select>
+                    </div>
                 </div>
 
-                @if ($menus->isEmpty())
-                    <div class="px-6 py-16 text-center">
-                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-3xl">
-                            🍽️
-                        </div>
-
-                        <h4 class="mt-4 text-lg font-semibold text-gray-800">
-                            Belum ada menu
-                        </h4>
-
-                        <p class="mt-2 text-sm text-gray-500">
-                            Mulai tambahkan makanan atau minuman ke daftar menu.
-                        </p>
-
-                        <a href="{{ route('menu.create') }}"
-                           class="mt-5 inline-flex rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
-                            Tambah Menu Pertama
-                        </a>
-                    </div>
-                @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Menu
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Harga
-                                    </th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Status
-                                    </th>
-                                    <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                        Aksi
-                                    </th>
-                                </tr>
-                            </thead>
-
-                            <tbody class="divide-y divide-gray-200 bg-white">
-                                @foreach ($menus as $menu)
-                                    <tr class="transition hover:bg-gray-50">
-                                        <td class="whitespace-nowrap px-6 py-4">
-                                            <div class="flex items-center gap-4">
-                                                @if ($menu->gambar)
-                                                    <img
-                                                        src="{{ asset('storage/' . $menu->gambar) }}"
-                                                        alt="{{ $menu->nama }}"
-                                                        class="h-14 w-14 rounded-lg object-cover"
-                                                    >
-                                                @else
-                                                    <div class="flex h-14 w-14 items-center justify-center rounded-lg bg-gray-100 text-2xl">
-                                                        🍲
-                                                    </div>
-                                                @endif
-
-                                                <div>
-                                                    <p class="font-semibold text-gray-800">
-                                                        {{ $menu->nama }}
-                                                    </p>
-                                                    <p class="mt-1 max-w-xs truncate text-sm text-gray-500">
-                                                        {{ $menu->deskripsi ?: 'Tidak ada deskripsi' }}
-                                                    </p>
+                {{-- Tabel Menu --}}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-100 text-sm">
+                        <thead style="background-color: #f2f7ef; color: #224013;">
+                            <tr class="text-xs uppercase tracking-wider">
+                                <th class="px-6 py-3.5 text-left font-bold">Menu</th>
+                                <th class="px-6 py-3.5 text-left font-bold">Harga</th>
+                                <th class="px-6 py-3.5 text-left font-bold">Status</th>
+                                <th class="px-6 py-3.5 text-right font-bold">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelBodyMenu" class="divide-y divide-gray-100 bg-white">
+                            @forelse ($menus as $menu)
+                                <tr class="baris-menu transition hover:bg-gray-50/80"
+                                    data-nama="{{ strtolower($menu->nama) }}"
+                                    data-status="{{ $menu->is_available ? 'tersedia' : 'habis' }}">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-4">
+                                            @if ($menu->gambar)
+                                                <img src="{{ asset('storage/' . $menu->gambar) }}"
+                                                     alt="{{ $menu->nama }}"
+                                                     class="w-16 h-16 rounded-xl object-cover border shrink-0 shadow-sm"
+                                                     style="border-color: #e0eed9;">
+                                            @else
+                                                <div class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl shrink-0 border"
+                                                     style="background-color: #f2f7ef; border-color: #e0eed9;">
+                                                    🍛
+                                                </div>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-gray-900 text-base">
+                                                    {{ $menu->nama }}
+                                                </div>
+                                                <div class="text-xs text-gray-500 mt-0.5 line-clamp-2 max-w-md">
+                                                    {{ $menu->deskripsi ?: 'Menu lezat dari Dapur Mama Rina.' }}
                                                 </div>
                                             </div>
-                                        </td>
+                                        </div>
+                                    </td>
 
-                                        <td class="whitespace-nowrap px-6 py-4 text-sm font-semibold text-gray-700">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="font-bold text-base" style="color: #2d531a;">
                                             Rp {{ number_format($menu->harga, 0, ',', '.') }}
-                                        </td>
+                                        </span>
+                                    </td>
 
-                                        <td class="whitespace-nowrap px-6 py-4">
-                                            @if ($menu->is_available)
-                                                <span class="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-                                                    Tersedia
-                                                </span>
-                                            @else
-                                                <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-                                                    Tidak tersedia
-                                                </span>
-                                            @endif
-                                        </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        @if ($menu->is_available)
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                                                  style="background-color: #e0eed9; color: #224013;">
+                                                <span class="w-1.5 h-1.5 rounded-full" style="background-color: #2d531a;"></span>
+                                                Tersedia
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                                Tidak Tersedia
+                                            </span>
+                                        @endif
+                                    </td>
 
-                                        <td class="whitespace-nowrap px-6 py-4 text-right text-sm">
-                                            <div class="flex justify-end gap-3">
-                                                <a href="{{ route('menu.edit', $menu) }}"
-                                                   class="font-semibold text-blue-600 hover:text-blue-800">
-                                                    Edit
-                                                </a>                                       
-                                                <form
-                                                    action="{{ route('menu.destroy', $menu) }}"
-                                                    method="POST"
-                                                    class="delete-menu-form"
-                                                    data-menu-name="{{ $menu->nama }}"
-                                                >
-                                                    @csrf
-                                                    @method('DELETE')
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                                        <div class="inline-flex items-center justify-end gap-2">
+                                            <a href="{{ route('menu.edit', $menu->id) }}"
+                                               class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition hover:opacity-80"
+                                               style="background-color: #f2f7ef; border-color: #c2dfb5; color: #2d531a;">
+                                                ✏️ Edit
+                                            </a>
 
-                                                    <button
-                                                        type="button"
-                                                        class="open-delete-modal font-semibold text-red-600 hover:text-red-800"
-                                                        data-menu-name="{{ $menu->nama }}"
-                                                    >
-                                                        Hapus
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                            <form action="{{ route('menu.destroy', $menu->id) }}" method="POST"
+                                                  onsubmit="return confirm('Yakin ingin menghapus menu {{ addslashes($menu->nama) }}?')"
+                                                  class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition">
+                                                    🗑️ Hapus
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+                                        Belum ada menu yang tersimpan. Klik <strong>+ Tambah Menu</strong> untuk memulai.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (method_exists($menus, 'hasPages') && $menus->hasPages())
+                    <div class="px-6 py-4 border-t" style="border-color: #e0eed9;">
+                        {{ $menus->links() }}
                     </div>
                 @endif
             </div>
@@ -228,145 +227,28 @@
         </div>
     </div>
 
-    
-{{-- Modal Konfirmasi Hapus Menu --}}
-<div
-    id="delete-menu-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="delete-modal-title"
->
-    <div
-        id="delete-modal-panel"
-        class="w-full max-w-md scale-95 rounded-2xl bg-white p-6 opacity-0 shadow-2xl transition duration-200"
-    >
-        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-            <svg
-                class="h-7 w-7 text-red-600"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-            >
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 9v4m0 4h.01M10.3 3.9 1.9 18.4A2 2 0 0 0 3.6 21h16.8a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"
-                />
-            </svg>
-        </div>
+    {{-- Pencarian & Filter Instan di Tabel Admin --}}
+    <script>
+        (function () {
+            const inputCari = document.getElementById('cariMenuAdmin');
+            const filterStatus = document.getElementById('filterStatusAdmin');
+            const barisMenu = document.querySelectorAll('.baris-menu');
 
-        <div class="mt-4 text-center">
-            <h3
-                id="delete-modal-title"
-                class="text-xl font-bold text-gray-900"
-            >
-                Hapus Menu?
-            </h3>
+            function saringTabel() {
+                const kata = (inputCari?.value || '').toLowerCase().trim();
+                const status = filterStatus?.value || 'semua';
 
-            <p class="mt-2 text-sm leading-6 text-gray-500">
-                Apakah kamu yakin ingin menghapus menu
-                <span
-                    id="delete-menu-name"
-                    class="font-semibold text-gray-800"
-                ></span>?
-                Data yang dihapus tidak dapat dikembalikan.
-            </p>
-        </div>
-
-        <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
-            <button
-                type="button"
-                id="cancel-delete"
-                class="inline-flex justify-center rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
-            >
-                Batal
-            </button>
-
-            <button
-                type="button"
-                id="confirm-delete"
-                class="inline-flex justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
-            >
-                Ya, Hapus Menu
-            </button>
-        </div>
-    </div>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const modal = document.getElementById('delete-menu-modal');
-        const panel = document.getElementById('delete-modal-panel');
-        const menuName = document.getElementById('delete-menu-name');
-        const cancelButton = document.getElementById('cancel-delete');
-        const confirmButton = document.getElementById('confirm-delete');
-
-        let selectedForm = null;
-        let previousFocus = null;
-
-        function openModal(form, name) {
-            selectedForm = form;
-            previousFocus = document.activeElement;
-            menuName.textContent = name;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            requestAnimationFrame(() => {
-                panel.classList.remove('scale-95', 'opacity-0');
-                panel.classList.add('scale-100', 'opacity-100');
-                cancelButton.focus();
-            });
-        }
-
-        function closeModal() {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            panel.classList.add('scale-95', 'opacity-0');
-            panel.classList.remove('scale-100', 'opacity-100');
-
-            selectedForm = null;
-
-            if (previousFocus) {
-                previousFocus.focus();
+                barisMenu.forEach(tr => {
+                    const nama = tr.dataset.nama || '';
+                    const st = tr.dataset.status || '';
+                    const cocokNama = nama.includes(kata);
+                    const cocokStatus = status === 'semua' || st === status;
+                    tr.style.display = (cocokNama && cocokStatus) ? '' : 'none';
+                });
             }
-        }
 
-        document.querySelectorAll('.open-delete-modal').forEach(button => {
-            button.addEventListener('click', function () {
-                openModal(
-                    button.closest('form'),
-                    button.dataset.menuName
-                );
-            });
-        });
-
-        cancelButton.addEventListener('click', closeModal);
-
-        modal.addEventListener('click', function (event) {
-            if (event.target === modal) {
-                closeModal();
-            }
-        });
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-                closeModal();
-            }
-        });
-
-        confirmButton.addEventListener('click', function () {
-            if (selectedForm) {
-                confirmButton.disabled = true;
-                confirmButton.textContent = 'Menghapus...';
-                selectedForm.submit();
-            }
-        });
-    });
-</script>
-
+            if (inputCari) inputCari.addEventListener('input', saringTabel);
+            if (filterStatus) filterStatus.addEventListener('change', saringTabel);
+        })();
+    </script>
 </x-app-layout>
