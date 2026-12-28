@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderPushSubscription;
+use Minishlink\WebPush\WebPush;
+use Minishlink\WebPush\Subscription;
+
 
 class OrderController extends Controller
 {
@@ -153,24 +157,36 @@ class OrderController extends Controller
         $totalSelesai = Order::where('status', 'selesai')->count();
         $totalSemua = Order::count();
 
+        $omzetHariIni = Order::where('status', 'selesai')
+            ->whereDate('created_at', today())
+            ->sum('total_harga');
+
+        $totalOmzet = Order::where('status', 'selesai')
+            ->sum('total_harga');
+
         return view('admin.orders.index', compact(
             'orders',
             'statusFilter',
             'totalPending',
             'totalDiproses',
             'totalSelesai',
-            'totalSemua'
+            'totalSemua',
+            'omzetHariIni',
+            'totalOmzet'
         ));
     }
 
     // Ubah status pesanan oleh Admin
-    public function updateStatus(Request $request, Order $order)
+        public function updateStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
             'status' => 'required|in:pending,diproses,selesai,dibatalkan',
         ]);
 
         $order->update(['status' => $validated['status']]);
+
+        // Kirim Web Push Notification ke browser pelanggan (meski tab sudah ditutup)
+        $this->kirimWebPush($order);
 
         return redirect()->back()->with(
             'success',
@@ -200,4 +216,99 @@ class OrderController extends Controller
             'status' => $order->status,
         ]);
     }
+
+    
+    // Simpan langganan Web Push dari browser pelanggan
+    public function subscribePush(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'endpoint'   => 'required|string',
+            'public_key' => 'required|string',
+            'auth_token' => 'required|string',
+        ]);
+
+        OrderPushSubscription::updateOrCreate(
+            [
+                'order_id' => $order->id,
+                'endpoint' => $validated['endpoint'],
+            ],
+            [
+                'public_key' => $validated['public_key'],
+                'auth_token' => $validated['auth_token'],
+            ]
+        );
+
+        return response()->json(['status' => 'subscribed']);
+    }
+
+    // Kirim notifikasi Web Push saat status pesanan berubah
+    protected function kirimWebPush(Order $order): void
+    {
+        $publicKey = config('services.webpush.public_key');
+        $privateKey = config('services.webpush.private_key');
+        if (!$publicKey || !$privateKey) {
+            \Log::warning('Web Push dibatalkan: VAPID key kosong.');
+            return;
+        }
+
+        $subscriptions = OrderPushSubscription::where('order_id', $order->id)->get();
+        if ($subscriptions->isEmpty()) {
+            \Log::info('Web Push: belum ada subscriber untuk pesanan #' . $order->id);
+            return;
+        }
+
+        $nomor = '#' . str_pad($order->id, 5, '0', STR_PAD_LEFT);
+        [$judul, $isi] = match ($order->status) {
+            'diproses'   => ["Pesanan {$nomor} Sedang Dimasak 🔥", "Halo {$order->nama_pelanggan}, pesanan Anda sedang dimasak oleh Dapur Mama Rina."],
+            'selesai'    => ["Pesanan {$nomor} Sudah Selesai ✅", "Yeay! Makanan Anda sudah siap diambil/disajikan. Selamat menikmati!"],
+            'dibatalkan' => ["Pesanan {$nomor} Dibatalkan ❌", "Mohon maaf, pesanan Anda dibatalkan oleh pihak warung."],
+            default      => ["Update Pesanan {$nomor}", "Status pesanan Anda sekarang: {$order->status}."],
+        };
+
+        try {
+            // Parameter ke-4 ['verify' => false] mencegah error SSL cURL di Laragon Windows
+            $webPush = new WebPush(
+                [
+                    'VAPID' => [
+                        'subject'    => config('services.webpush.subject'),
+                        'publicKey'  => $publicKey,
+                        'privateKey' => $privateKey,
+                    ],
+                ],
+                [],
+                30,
+                ['verify' => false]
+            );
+
+            $payload = json_encode([
+                'title' => $judul,
+                'body'  => $isi,
+                'url'   => route('order.show', $order->id),
+            ]);
+
+            foreach ($subscriptions as $sub) {
+                $webPush->queueNotification(
+                    Subscription::create([
+                        'endpoint'  => $sub->endpoint,
+                        'publicKey' => $sub->public_key,
+                        'authToken' => $sub->auth_token,
+                    ]),
+                    $payload
+                );
+            }
+
+            foreach ($webPush->flush() as $report) {
+                if (!$report->isSuccess()) {
+                    \Log::warning('Web Push gagal terkirim: ' . $report->getReason());
+                    if ($report->isSubscriptionExpired()) {
+                        OrderPushSubscription::where('endpoint', $report->getEndpoint())->delete();
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Gagal kirim Web Push: ' . $e->getMessage());
+        }
+    }
+
+
 }

@@ -12,4 +12,10 @@ public function orderItems()
 {
     return $this->hasMany(OrderItem::class);
 }
+
+public function pushSubscriptions()
+{
+    return $this->hasMany(OrderPushSubscription::class);
+}
+
 }

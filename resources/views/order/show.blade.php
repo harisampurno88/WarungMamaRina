@@ -133,13 +133,40 @@
                     </p>
                 </div>
 
-                <div class="text-right">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-200 px-3.5 py-1.5 text-xs font-bold text-amber-800">
-                        <span class="h-2 w-2 rounded-full bg-amber-500 animate-ping"></span>
-                        Status: {{ ucfirst($order->status) }}
+                @php
+                    $statusStyle = match($order->status) {
+                        'diproses'   => 'background-color: #dbeafe; color: #1e40af; border-color: #bfdbfe;',
+                        'selesai'    => 'background-color: #e0eed9; color: #224013; border-color: #c2dfb5;',
+                        'dibatalkan' => 'background-color: #fee2e2; color: #991b1b; border-color: #fecaca;',
+                        default      => 'background-color: #fef3c7; color: #92400e; border-color: #fde68a;',
+                    };
+
+                    $dotColor = match($order->status) {
+                        'diproses'   => '#2563eb',
+                        'selesai'    => '#2d531a',
+                        'dibatalkan' => '#dc2626',
+                        default      => '#d97706',
+                    };
+
+                    $subStatus = match($order->status) {
+                        'diproses'   => 'Sedang Dimasak di Dapur 🔥',
+                        'selesai'    => 'Pesanan Selesai & Siap Diambil ✅',
+                        'dibatalkan' => 'Pesanan Dibatalkan ❌',
+                        default      => 'Menunggu Konfirmasi / Pembayaran',
+                    };
+                @endphp
+
+                <div class="text-left sm:text-right">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold capitalize"
+                        style="{{ $statusStyle }}">
+                        <span class="h-2 w-2 rounded-full" style="background-color: {{ $dotColor }};"></span>
+                        Status: {{ $order->status }}
                     </span>
-                    <p class="mt-1.5 text-[11px] text-stone-400">Menunggu Pembayaran</p>
+                    <p class="mt-1 text-xs font-medium text-stone-500">
+                        {{ $subStatus }}
+                    </p>
                 </div>
+
             </div>
 
             {{-- Informasi Pemesan & Pembayaran --}}
@@ -283,6 +310,27 @@
             </div>
         </div>
 
+        @if (in_array($order->status, ['pending', 'diproses']))
+        <div id="kotakPushNotif"
+            class="my-5 rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white shadow-sm print:hidden"
+            style="border-color: #c2dfb5; background-color: #f2f7ef;">
+            <div>
+                <p class="font-bold text-sm" style="color: #19300e;">
+                    🔔 Mau dapat notifikasi meski keluar dari web?
+                </p>
+                <p id="teksStatusPush" class="text-xs text-stone-600 mt-0.5">
+                    Aktifkan notifikasi agar kami bisa mengabari saat makanan sedang dimasak atau sudah selesai.
+                </p>
+            </div>
+            <button type="button" id="btnAktifkanPush" onclick="aktifkanWebPush()"
+                    class="shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm transition hover:opacity-90"
+                    style="background-color: #2d531a;">
+                Aktifkan Notifikasi
+            </button>
+        </div>
+    @endif
+
+
         {{-- Tombol Aksi Bawah --}}
         <div class="no-print mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a href="{{ route('katalog') }}"
@@ -307,22 +355,190 @@
         <p class="mt-1">&copy; {{ date('Y') }} Dapur Mama Rina. Hak cipta dilindungi.</p>
     </footer>
 
-      @if (in_array($order->status, ['pending', 'diproses']))
+   {{-- Modal / Pop-up Notifikasi Perubahan Status untuk Pelanggan --}}
+    <div id="modalNotifPelanggan"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center border-2"
+            style="border-color: #c2dfb5;">
+            <div id="ikonNotifPelanggan"
+                class="mx-auto w-16 h-16 rounded-full flex items-center justify-center text-3xl mb-4"
+                style="background-color: #e0eed9;">
+                🔔
+            </div>
+            <h3 id="judulNotifPelanggan" class="text-xl font-extrabold text-stone-900">
+                Status Pesanan Diperbarui
+            </h3>
+            <p id="pesanNotifPelanggan" class="text-sm text-stone-600 mt-2 leading-relaxed"></p>
+            <button type="button"
+                    onclick="document.getElementById('modalNotifPelanggan').classList.add('hidden')"
+                    class="mt-6 w-full py-2.5 px-4 rounded-xl text-white font-bold text-sm shadow-sm transition hover:opacity-90"
+                    style="background-color: #2d531a;">
+                Oke, Mengerti
+            </button>
+        </div>
+    </div>
+
     <script>
-        (function () {
-            const statusAwal = "{{ $order->status }}";
+    (function () {
+        const orderId = "{{ $order->id }}";
+        const statusSekarang = "{{ $order->status }}";
+        const kunciNotif = "dmr_notif_order_" + orderId;
+
+        function bunyiNotifPelanggan() {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                const ctx = new Ctx();
+                [587.33, 880, 1174.66].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i * 0.12 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.12);
+                    osc.stop(ctx.currentTime + i * 0.12 + 0.28);
+                });
+            } catch (e) {}
+        }
+
+        function tampilkanNotifStatus(statusBaru) {
+            const modal = document.getElementById('modalNotifPelanggan');
+            const ikon = document.getElementById('ikonNotifPelanggan');
+            const judul = document.getElementById('judulNotifPelanggan');
+            const pesan = document.getElementById('pesanNotifPelanggan');
+            if (!modal) return;
+
+            if (statusBaru === 'diproses') {
+                ikon.textContent = '🔥';
+                ikon.style.backgroundColor = '#dbeafe';
+                judul.textContent = 'Pesanan Sedang Dimasak!';
+                pesan.textContent = 'Kabar baik! Pesanan Anda sedang diproses oleh Dapur Mama Rina. Mohon ditunggu sebentar ya.';
+            } else if (statusBaru === 'selesai') {
+                ikon.textContent = '✅';
+                ikon.style.backgroundColor = '#e0eed9';
+                judul.textContent = 'Pesanan Anda Sudah Selesai!';
+                pesan.textContent = 'Yeay! Makanan Anda sudah siap diambil atau disajikan. Selamat menikmati hidangan Dapur Mama Rina!';
+            } else if (statusBaru === 'dibatalkan') {
+                ikon.textContent = '❌';
+                ikon.style.backgroundColor = '#fee2e2';
+                judul.textContent = 'Pesanan Dibatalkan';
+                pesan.textContent = 'Mohon maaf, pesanan Anda dibatalkan oleh pihak warung. Silakan hubungi petugas untuk informasi lebih lanjut.';
+            } else {
+                return;
+            }
+
+            modal.classList.remove('hidden');
+            bunyiNotifPelanggan();
+        }
+
+        // 1. Jika halaman baru saja reload karena ada perubahan status, langsung munculkan pop-up notifikasinya
+        const statusPendingNotif = sessionStorage.getItem(kunciNotif);
+        if (statusPendingNotif) {
+            sessionStorage.removeItem(kunciNotif);
+            tampilkanNotifStatus(statusPendingNotif);
+        }
+
+        // 2. Pantau terus perubahan status setiap 4 detik selama pesanan belum selesai/dibatalkan
+        if (statusSekarang === 'pending' || statusSekarang === 'diproses') {
             setInterval(async () => {
                 try {
                     const res = await fetch("{{ route('order.status', $order->id) }}");
                     if (!res.ok) return;
                     const data = await res.json();
-                    if (data.status && data.status !== statusAwal) {
+
+                    if (data.status && data.status !== statusSekarang) {
+                        sessionStorage.setItem(kunciNotif, data.status);
                         window.location.reload();
                     }
                 } catch (e) {}
-            }, 5000);
-        })();
+            }, 4000);
+        }
+    })();
     </script>
-    @endif
+
+    <script>
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    async function aktifkanWebPush() {
+        const btn = document.getElementById('btnAktifkanPush');
+        const teks = document.getElementById('teksStatusPush');
+        const vapidPublicKey = "{{ config('services.webpush.public_key') }}";
+
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+            alert('Browser Anda belum mendukung Push Notification.');
+            return;
+        }
+
+        if (!vapidPublicKey) {
+            alert('VAPID_PUBLIC_KEY belum diatur di file .env.');
+            return;
+        }
+
+        try {
+            btn.disabled = true;
+            btn.textContent = 'Mengaktifkan...';
+
+            const izin = await Notification.requestPermission();
+            if (izin !== 'granted') {
+                btn.disabled = false;
+                btn.textContent = 'Aktifkan Notifikasi';
+                alert('Izin notifikasi ditolak. Silakan izinkan notifikasi di pengaturan browser.');
+                return;
+            }
+
+            const reg = await navigator.serviceWorker.register('/sw.js');
+            await navigator.serviceWorker.ready;
+
+            const subscription = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+            });
+
+            const key = subscription.getKey('p256dh');
+            const token = subscription.getKey('auth');
+            const toBase64 = (buf) => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+
+            const res = await fetch("{{ route('order.subscribePush', $order->id) }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    endpoint: subscription.endpoint,
+                    public_key: toBase64(key),
+                    auth_token: toBase64(token)
+                })
+            });
+
+            if (res.ok) {
+                btn.textContent = '✅ Notifikasi Aktif';
+                btn.style.backgroundColor = '#3f7027';
+                teks.textContent = 'Notifikasi aktif! Anda boleh menutup halaman ini—notifikasi akan tetap masuk saat pesanan selesai.';
+            } else {
+                throw new Error('Gagal menyimpan langganan.');
+            }
+        } catch (err) {
+            console.error(err);
+            btn.disabled = false;
+            btn.textContent = 'Coba Lagi';
+            alert('Gagal mengaktifkan notifikasi: ' + err.message);
+        }
+    }
+    </script>
+
 </body>
 </html>

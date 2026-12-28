@@ -20,11 +20,14 @@ Route::get('/pesanan/{order}', [OrderController::class, 'show'])
 
 Route::get('/pesanan/{order}/status', [OrderController::class, 'cekStatusPelanggan'])
     ->name('order.status');
+Route::post('/pesanan/{order}/subscribe-push', [OrderController::class, 'subscribePush'])
+    ->name('order.subscribePush');
+
 
 // 2. HALAMAN ADMIN (WAJIB LOGIN DAN VERIFIED)
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', function () {
-        return view('dashboard');
+        return redirect()->route('menu.index');
     })->name('dashboard');
 
     Route::resource('menu', MenuController::class);

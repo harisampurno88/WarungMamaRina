@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
-    <title>Dapur Mama Rina — Spesial Ayam Geprek Sambel Ijo</title>
+    <title>Dapur Mama Rina - Spesial Ayam Geprek Sambel Ijo</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -88,8 +88,8 @@
             {{-- Tombol Aksi Kanan (Ringkas & Pas di HP) --}}
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <button type="button" id="btnToggleSuara" onclick="toggleSuara()" title="Aktifkan/Matikan Suara"
-                class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-stone-200 bg-white text-brand-700 hover:bg-brand-50 transition-colors shrink-0"
-                aria-label="Toggle suara">
+                    class="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-stone-200 bg-white text-brand-700 hover:bg-brand-50 transition-colors shrink-0"
+                    aria-label="Toggle suara">
                     <span id="ikonSuara" class="text-base leading-none">🔊</span>
                 </button>
 
@@ -112,13 +112,6 @@
                        class="rounded-xl border border-brand-200 bg-brand-50 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold text-brand-700 transition hover:bg-brand-100 whitespace-nowrap">
                         <span class="sm:hidden">Kelola</span>
                         <span class="hidden sm:inline">Kelola Menu</span>
-                    </a>
-                @else
-                    <a href="{{ route('login') }}"
-                       class="rounded-xl border border-stone-200 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold text-stone-700 shadow-sm transition hover:bg-stone-50 whitespace-nowrap"
-                       title="Masuk Admin">
-                        <span class="sm:hidden">Admin</span>
-                        <span class="hidden sm:inline">Masuk Admin</span>
                     </a>
                 @endauth
             </div>
@@ -185,9 +178,9 @@
             </div>
 
             <div class="lg:col-span-5">
-                {{-- Carousel 3 Gambar Menu Dapur Mama Rina (Responsif & Berganti Otomatis) --}}
+                {{-- Carousel 3 Gambar Menu Dapur Mama Rina --}}
                 <div class="relative h-60 sm:h-72 md:h-80 w-full overflow-hidden rounded-2xl sm:rounded-3xl border-2 sm:border-4 border-white shadow-xl sm:shadow-2xl bg-stone-900 group">
-                    {{-- Slide 1: Paket Nasi Ayam Geprek Sambel Ijo --}}
+                    {{-- Slide 1 --}}
                     <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100">
                         <img
                             src="{{ asset('storage/menus/hero-warung.jpeg') }}"
@@ -204,7 +197,7 @@
                         </div>
                     </div>
 
-                    {{-- Slide 2: Tempe Goreng Tepung Crispy --}}
+                    {{-- Slide 2 --}}
                     <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0 pointer-events-none">
                         <img
                             src="{{ asset('storage/menus/tempe-goreng-tepung.jpeg') }}"
@@ -221,7 +214,7 @@
                         </div>
                     </div>
 
-                    {{-- Slide 3: Terong Goreng Tepung Crispy --}}
+                    {{-- Slide 3 --}}
                     <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0 pointer-events-none">
                         <img
                             src="{{ asset('storage/menus/terong-goreng-tepung.jpeg') }}"
@@ -434,7 +427,6 @@
                 </p>
 
                 <div class="flex items-center gap-1.5 order-1 sm:order-2">
-                    {{-- Tombol Sebelumnya --}}
                     @if ($menus->onFirstPage())
                         <span class="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-100 px-3 py-2 text-xs font-semibold text-stone-400 cursor-not-allowed">
                             ← <span class="hidden sm:inline">Sebelumnya</span>
@@ -445,7 +437,6 @@
                         </a>
                     @endif
 
-                    {{-- Nomor Halaman --}}
                     @foreach ($menus->getUrlRange(max(1, $menus->currentPage() - 2), min($menus->lastPage(), $menus->currentPage() + 2)) as $page => $url)
                         @if ($page == $menus->currentPage())
                             <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-xs font-black text-white shadow-md">
@@ -458,7 +449,6 @@
                         @endif
                     @endforeach
 
-                    {{-- Tombol Selanjutnya --}}
                     @if ($menus->hasMorePages())
                         <a href="{{ $menus->nextPageUrl() }}#menu" class="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 active:scale-95">
                             <span class="hidden sm:inline">Selanjutnya</span> →
@@ -522,7 +512,7 @@
         </div>
     </section>
 
-    {{-- Lokasi Kami (Google Maps Responsif) --}}
+    {{-- Lokasi Kami --}}
     <section id="lokasi" class="bg-stone-50 py-10 sm:py-14">
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div class="rounded-2xl sm:rounded-3xl border border-stone-200 bg-white p-5 sm:p-8 shadow-sm">
@@ -531,7 +521,7 @@
                         Lokasi
                     </span>
                     <h2 class="mt-1 text-2xl sm:text-3xl font-extrabold text-stone-900">
-                        Kantor & Lokasi Dapur Mama Rina
+                        Lokasi Dapur Mama Rina
                     </h2>
                 </div>
 
@@ -549,15 +539,41 @@
                             633H+3QM, Padang Sakti, Kec. Muara Satu, Kota Lhokseumawe, Aceh 24355
                         </p>
 
-                        <a
-                            href="https://www.google.com/maps/search/?api=1&query=633H%2B3QM%2C+Padang+Sakti%2C+Kec.+Muara+Satu%2C+Kota+Lhokseumawe%2C+Aceh+24355"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="mt-4 sm:mt-5 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-brand-700 active:scale-95"
-                        >
-                            <span>🧭</span>
-                            Buka di Google Maps
-                        </a>
+                        {{-- Info Jam Operasional --}}
+                        <div class="mt-4 rounded-xl border border-brand-200 bg-brand-50/70 p-3.5">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-brand-800">
+                                <span>🕒</span>
+                                <span>Jam Buka & Tutup</span>
+                            </div>
+                            <p class="mt-1 text-xs sm:text-sm text-stone-700">
+                                Senin – Sabtu: <strong class="text-brand-700">10.00 – 21.00 WIB</strong>
+                            </p>
+                        </div>
+
+                        {{-- Tombol Google Maps & WhatsApp --}}
+                        <div class="mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5">
+                            <a
+                                href="https://www.google.com/maps/search/?api=1&query=633H%2B3QM%2C+Padang+Sakti%2C+Kec.+Muara+Satu%2C+Kota+Lhokseumawe%2C+Aceh+24355"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-brand-700 active:scale-95"
+                            >
+                                <span>🧭</span>
+                                Buka di Google Maps
+                            </a>
+
+                            <a
+                                href="https://wa.me/6282268601551?text={{ urlencode('Halo Dapur Mama Rina, saya ingin bertanya tentang menu atau pesanan.') }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:opacity-90 active:scale-95"
+                                style="background-color: #25D366;"
+                            >
+                                <span>💬</span>
+                                Chat WhatsApp
+                            </a>
+                        </div>
+
                     </div>
 
                     <div class="overflow-hidden rounded-xl sm:rounded-2xl border border-stone-200 bg-stone-100 h-56 sm:h-64 md:h-72 w-full">
@@ -579,24 +595,27 @@
     </section>
 
     {{-- Footer --}}
-    <footer class="border-t border-stone-200 bg-stone-50 py-8">
+    <footer class="border-t border-brand-500 bg-brand-600 py-9 text-white">
         <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-            <img
-                src="{{ asset('storage/menus/logo-dapur-mama-rina.jpeg') }}"
-                alt="Logo Dapur Mama Rina"
-                class="mx-auto mb-3 h-16 sm:h-20 w-auto object-contain"
-            >
-            <p class="text-sm sm:text-base font-bold text-brand-800">Dapur Mama Rina — Since 2023</p>
-            <p class="mt-1 text-xs sm:text-sm font-medium text-brand-600">
+            <div class="mx-auto mb-3 inline-flex rounded-2xl bg-white p-2 shadow-md">
+                <img
+                    src="{{ asset('storage/menus/logo-dapur-mama-rina.jpeg') }}"
+                    alt="Logo Dapur Mama Rina"
+                    class="h-14 sm:h-16 w-auto object-contain"
+                >
+            </div>
+            <p class="text-sm sm:text-base font-extrabold text-white">Dapur Mama Rina — Since 2023</p>
+            <p class="mt-1 text-xs sm:text-sm font-medium text-brand-100">
                 Spesial Ayam Geprek Sambel Ijo
             </p>
-            <p class="mt-4 text-[11px] sm:text-xs text-stone-400">
+            <p class="mt-4 text-[11px] sm:text-xs text-brand-200">
                 &copy; {{ date('Y') }} Dapur Mama Rina. Hak cipta dilindungi.
+                <a href="{{ route('login') }}" class="ml-2 underline-offset-2 hover:text-white hover:underline">Admin</a>
             </p>
         </div>
     </footer>
 
-    {{-- Floating Bar Ringkasan Pesanan (Responsif) --}}
+    {{-- Floating Bar Ringkasan Pesanan --}}
     <div id="floatingCartBar" class="fixed bottom-3 left-3 right-3 sm:bottom-5 sm:left-4 sm:right-4 z-40 mx-auto hidden max-w-2xl transform transition-all duration-300">
         <div class="flex items-center justify-between gap-2.5 sm:gap-4 rounded-2xl bg-stone-900/95 p-3 sm:p-4 text-white shadow-2xl backdrop-blur border border-stone-700">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -619,7 +638,7 @@
         </div>
     </div>
 
-    {{-- Slide-Over Drawer Keranjang Pesanan Multi-Menu (Full-width on Mobile) --}}
+    {{-- Slide-Over Drawer Keranjang Pesanan Multi-Menu --}}
     <div id="cartBackdrop" onclick="tutupKeranjang()" class="fixed inset-0 z-50 hidden bg-stone-950/60 backdrop-blur-xs opacity-0 transition-opacity duration-300"></div>
 
     <aside id="cartDrawer" class="fixed bottom-0 right-0 top-0 z-50 flex w-full sm:max-w-md translate-x-full flex-col border-l border-stone-200 bg-white shadow-2xl transition-transform duration-300">
@@ -711,7 +730,7 @@
         <span id="toastMessage"></span>
     </div>
 
-    {{-- Script Slider & Keranjang Multi-Menu --}}
+    {{-- Script Slider, Keranjang Multi-Menu (Tersimpan Antar Halaman) & Suara --}}
     <script>
         // 1. Slider Gambar Hero
         let currentHeroSlide = 0;
@@ -754,8 +773,25 @@
             }, 3500);
         }
 
-        // 2. Sistem Keranjang Pesanan Multi-Menu
+        // 2. Sistem Keranjang Pesanan Multi-Menu (Tersimpan di localStorage)
+        const KUNCI_KERANJANG = 'dmr_keranjang_pesanan';
         let keranjangPesanan = [];
+
+        try {
+            const dataTersimpan = localStorage.getItem(KUNCI_KERANJANG);
+            if (dataTersimpan) {
+                const hasil = JSON.parse(dataTersimpan);
+                if (Array.isArray(hasil)) keranjangPesanan = hasil;
+            }
+        } catch (e) {
+            keranjangPesanan = [];
+        }
+
+        function simpanKeranjangKeStorage() {
+            try {
+                localStorage.setItem(KUNCI_KERANJANG, JSON.stringify(keranjangPesanan));
+            } catch (e) {}
+        }
 
         function formatRupiah(angka) {
             return 'Rp ' + Number(angka).toLocaleString('id-ID');
@@ -811,6 +847,7 @@
         }
 
         function perbaruiTampilanKeranjang() {
+            simpanKeranjangKeStorage();
             const container = document.getElementById('cartItemsContainer');
             const emptyState = document.getElementById('cartEmptyState');
             const form = document.getElementById('multiOrderForm');
@@ -908,34 +945,7 @@
             }, 300);
         }
 
-        function submitMultiOrder() {
-            if (sedangMengirimPesanan) return;
-
-            if (keranjangPesanan.length === 0) {
-                suaraPeringatan();
-                alert('Daftar pesanan kamu masih kosong. Silakan pilih menu terlebih dahulu.');
-                return;
-            }
-
-            const inputNama = document.getElementById('inputNamaPelanggan');
-            if (!inputNama.value.trim()) {
-                suaraPeringatan();
-                inputNama.focus();
-                alert('Mohon isi nama pelanggan terlebih dahulu.');
-                return;
-        }
-
-        sedangMengirimPesanan = true;
-        sembunyikanBannerSambutan();
-
-        suaraTerimaKasihPesanan(() => {
-            document.getElementById('multiOrderForm').submit();
-        });
-        }
-
-        // ==========================================
-        // ENGINE SUARA INTERAKTIF (AUDIO ASLI WAV)
-        // ==========================================
+        // 3. Engine Suara Interaktif (Audio Asli WAV)
         let audioCtx = null;
         let suaraAktif = localStorage.getItem('dmr_suara_aktif') !== 'false';
         let sambutanSudahDiputar = false;
@@ -976,7 +986,6 @@
             osc.stop(mulai + durasi + 0.02);
         }
 
-        // Efek klik ringan untuk keranjang
         function suaraTambahMenu() {
             mainkanNada(587.33, 0.09, 'triangle', 0.11, 0.00);
             mainkanNada(880.00, 0.14, 'sine', 0.11, 0.06);
@@ -1003,13 +1012,12 @@
             const btn = document.createElement('button');
             btn.id = 'bannerSuaraSambutan';
             btn.type = 'button';
-            btn.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-9999 flex items-center gap-2 px-4 py-2.5 rounded-full bg-brand-600 text-white text-xs sm:text-sm font-medium shadow-lg hover:bg-brand-700 transition-all';
+            btn.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-2 px-4 py-2.5 rounded-full bg-brand-600 text-white text-xs sm:text-sm font-medium shadow-lg hover:bg-brand-700 transition-all';
             btn.innerHTML = '<span>🔊</span><span>Ketuk untuk dengar sapaan Dapur Mama Rina</span>';
             btn.onclick = () => putarSuaraSambutan();
             document.body.appendChild(btn);
         }
 
-        // 1. Suara saat membuka web ("Selamat datang di Dapur Mama Rina")
         function putarSuaraSambutan() {
             if (!suaraAktif || sambutanSudahDiputar) return;
             audioSambutan.currentTime = 0;
@@ -1019,7 +1027,6 @@
                     sambutanSudahDiputar = true;
                     sembunyikanBannerSambutan();
                 }).catch(() => {
-                    // Diblokir Autoplay Policy Chrome -> tunggu sentuhan/klik pertama
                     tampilkanBannerSambutan();
                 });
             }
@@ -1048,10 +1055,8 @@
             perbaruiIkonSuara();
             if (!suaraAktif) return;
 
-            // Coba putar langsung saat halaman terbuka
             putarSuaraSambutan();
 
-            // Jika diblokir browser, otomatis putar pada klik/sentuhan pertama di mana saja
             const picuPertama = () => {
                 if (!sambutanSudahDiputar && !sedangMengirimPesanan) {
                     putarSuaraSambutan();
@@ -1063,7 +1068,6 @@
             window.addEventListener('keydown', picuPertama, { once: true });
         }
 
-        // 2. Suara saat konfirmasi pesanan ("Terima kasih sudah memesan, tunggu pesanannya ya")
         function submitMultiOrder() {
             if (sedangMengirimPesanan) return;
 
@@ -1091,6 +1095,7 @@
                 return () => {
                     if (!sudahKirim) {
                         sudahKirim = true;
+                        localStorage.removeItem(KUNCI_KERANJANG);
                         document.getElementById('multiOrderForm').submit();
                     }
                 };
@@ -1101,7 +1106,6 @@
                 return;
             }
 
-            // Pengaman: tetap kirim form jika audio gagal dimuat
             const batasTunggu = setTimeout(kirimForm, 3500);
 
             audioTerimaKasih.currentTime = 0;
@@ -1123,13 +1127,17 @@
             }
         }
 
-        // Pastikan suara sambutan selalu diinisialisasi saat halaman siap
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                inisialisasiSuaraSambutan();
-            });
-        } else {
+        // 4. Inisialisasi saat halaman siap
+        function inisialisasiHalaman() {
+            resetHeroTimer();
+            perbaruiTampilanKeranjang();
             inisialisasiSuaraSambutan();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', inisialisasiHalaman);
+        } else {
+            inisialisasiHalaman();
         }
     </script>
 </body>
