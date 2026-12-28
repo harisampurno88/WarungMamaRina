@@ -277,7 +277,7 @@ class OrderController extends Controller
                 ],
                 [],
                 30,
-                ['verify' => false]
+                ['verify' => config('app.env') === 'production']
             );
 
             $payload = json_encode([
