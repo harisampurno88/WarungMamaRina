@@ -58,7 +58,7 @@
 
             <a href="{{ route('katalog') }}" class="flex items-center gap-2 sm:gap-3 shrink min-w-0">
                 <img
-                    src="{{ asset('storage/menus/logo-dapur-mama-rina.jpeg') }}"
+                    src="{{ asset('images/logo-dapur-mama-rina.jpeg') }}"
                     alt="Logo Dapur Mama Rina"
                     class="h-9 sm:h-12 w-auto object-contain shrink-0"
                 >
