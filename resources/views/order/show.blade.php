@@ -208,7 +208,7 @@
                                 {{-- Foto Menu / Ikon --}}
                                 <div class="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-stone-200">
                                     @if ($item->menu && $item->menu->gambar)
-                                        <img src="{{ asset('storage/' . $item->menu->gambar) }}" alt="{{ $item->menu->nama }}" class="h-full w-full object-cover">
+                                        <img src="{{ $item->menu->gambar_url }}" alt="{{ $item->menu->nama }}" class="h-full w-full object-cover">
                                     @else
                                         <span class="text-xl">🍱</span>
                                     @endif

@@ -95,7 +95,7 @@
                         <div id="wadahPreview" class="mt-3 {{ $menu->gambar ? '' : 'hidden' }}">
                             <p class="text-xs font-medium text-gray-500 mb-1.5">Foto saat ini / preview:</p>
                             <img id="imgPreview"
-                                 src="{{ $menu->gambar ? asset('storage/' . $menu->gambar) : '' }}"
+                                 src="{{ $menu->gambar_url ?? '' }}"
                                  alt="{{ $menu->nama }}"
                                  class="h-44 w-64 object-cover rounded-2xl border shadow-sm" style="border-color: #c2dfb5;">
                         </div>

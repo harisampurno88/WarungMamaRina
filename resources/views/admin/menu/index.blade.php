@@ -143,7 +143,7 @@
                                     <td class="px-6 py-4">
                                         <div class="flex items-center gap-4">
                                             @if ($menu->gambar)
-                                                <img src="{{ asset('storage/' . $menu->gambar) }}"
+                                                <img src="{{ $menu->gambar_url }}"
                                                      alt="{{ $menu->nama }}"
                                                      class="w-16 h-16 rounded-xl object-cover border shrink-0 shadow-sm"
                                                      style="border-color: #e0eed9;">

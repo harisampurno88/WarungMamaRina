@@ -12,4 +12,18 @@ public function orderItems()
 {
     return $this->hasMany(OrderItem::class);
 }
+
+public function getGambarUrlAttribute(): ?string
+{
+    if (!$this->gambar) {
+        return null;
+    }
+
+    if (str_starts_with($this->gambar, 'data:image') || str_starts_with($this->gambar, 'http')) {
+        return $this->gambar;
+    }
+
+    return asset('storage/' . $this->gambar);
+}
+
 }

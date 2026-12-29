@@ -322,7 +322,7 @@
                 <div class="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
                     @if ($menu->gambar)
                         <img
-                            src="{{ asset('storage/' . $menu->gambar) }}"
+                            src="{{ $menu->gambar_url }}"
                             alt="{{ $menu->nama }}"
                             class="h-48 sm:h-56 w-full object-cover"
                             loading="lazy"
@@ -366,7 +366,7 @@
                             @if ($menu->is_available)
                                 <button
                                     type="button"
-                                    onclick="tambahKePesanan({{ $menu->id }}, '{{ addslashes($menu->nama) }}', {{ $menu->harga }}, '{{ $menu->gambar ? asset('storage/' . $menu->gambar) : '' }}')"
+                                    onclick="tambahKePesanan({{ $menu->id }}, '{{ addslashes($menu->nama) }}', {{ $menu->harga }}, '{{ $menu->gambar_url ?? '' }}')"
                                     class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 sm:py-3 text-center text-xs sm:text-sm font-bold text-white shadow-md transition duration-200 hover:bg-brand-700 active:scale-95"
                                 >
                                     <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>

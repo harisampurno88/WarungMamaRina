@@ -49,7 +49,7 @@
                 <div class="bg-stone-100">
                     @if ($menu->gambar)
                         <img
-                            src="{{ asset('storage/' . $menu->gambar) }}"
+                            src="{{ $menu->gambar_url }}"
                             alt="{{ $menu->nama }}"
                             class="h-64 w-full object-cover sm:h-full"
                         >

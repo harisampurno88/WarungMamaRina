@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class MenuController extends Controller
@@ -13,7 +14,6 @@ class MenuController extends Controller
     {
         $query = Menu::where('is_available', true);
 
-        // 1. FILTER PENCARIAN: Hanya ambil menu yang namanya atau deskripsinya cocok
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
@@ -22,8 +22,6 @@ class MenuController extends Controller
             });
         }
 
-        // 2. PAGINATION: Bagi menjadi 6 menu per halaman
-        // withQueryString() memastikan kata kunci pencarian tidak hilang saat pindah halaman
         $menus = $query->latest()->paginate(6)->withQueryString();
 
         return view('welcome', compact('menus'));
@@ -56,8 +54,7 @@ class MenuController extends Controller
         $validated['is_available'] = $request->boolean('is_available');
 
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')
-                ->store('menus', 'public');
+            $validated['gambar'] = $this->encodeGambar($request->file('gambar'));
         }
 
         Menu::create($validated);
@@ -89,10 +86,9 @@ class MenuController extends Controller
         if ($request->hasFile('gambar')) {
             $gambarLama = $menu->gambar;
 
-            $validated['gambar'] = $request->file('gambar')
-                ->store('menus', 'public');
+            $validated['gambar'] = $this->encodeGambar($request->file('gambar'));
 
-            if ($gambarLama) {
+            if ($gambarLama && !str_starts_with($gambarLama, 'data:image')) {
                 Storage::disk('public')->delete($gambarLama);
             }
         }
@@ -111,12 +107,21 @@ class MenuController extends Controller
 
         $menu->delete();
 
-        if ($gambar) {
+        if ($gambar && !str_starts_with($gambar, 'data:image')) {
             Storage::disk('public')->delete($gambar);
         }
 
         return redirect()
             ->route('menu.index')
             ->with('success', 'Menu berhasil dihapus.');
+    }
+
+    // Ubah file gambar menjadi Data URI Base64 agar permanen di MySQL
+    private function encodeGambar(UploadedFile $file): string
+    {
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $base64 = base64_encode(file_get_contents($file->getRealPath()));
+
+        return "data:{$mime};base64,{$base64}";
     }
 }
